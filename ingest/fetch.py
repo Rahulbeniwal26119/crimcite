@@ -51,7 +51,7 @@ ATTRIBUTION = (
 DEFAULT_YEAR = 2025
 DEFAULT_COUNT = 100
 DEFAULT_SEED = "grounded-rag-v1"
-USER_AGENT = "grounded-rag-fetch/0.1"
+USER_AGENT = "crimcite-fetch/0.1"
 MANIFEST_VERSION = 1
 
 # Judgment ids look like 2025_1_81_92 (year_volume_startpage_endpage). Ids come from a

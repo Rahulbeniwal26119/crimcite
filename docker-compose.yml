@@ -2,7 +2,7 @@ services:
   qdrant:
     # Pinned for reproducibility; bump deliberately.
     image: docker.io/qdrant/qdrant:v1.20.2
-    container_name: grounded-rag-qdrant
+    container_name: crimcite-qdrant
     restart: unless-stopped
     ports:
       # Bound to localhost only: no API key is configured.

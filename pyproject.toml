@@ -1,7 +1,7 @@
 [project]
-name = "grounded-rag"
+name = "crimcite"
 version = "0.1.0"
-description = "Grounded RAG over Indian Supreme Court judgments with Qdrant, Voyage embeddings and Claude citations"
+description = "Cited question answering over Indian Supreme Court criminal judgments."
 authors = [
     { name = "Rahul Beniwal", email = "rahulbeniwal18112002@gmail.com" }
 ]
