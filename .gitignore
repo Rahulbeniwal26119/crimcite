@@ -11,3 +11,6 @@ wheels/
 
 # Re-downloadable corpus: uv run python -m ingest.fetch
 data/raw/
+
+# Qdrant database files
+qdrant_storage/
