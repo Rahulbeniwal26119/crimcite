@@ -1,0 +1,14 @@
+services:
+  qdrant:
+    # Pinned for reproducibility; bump deliberately.
+    image: docker.io/qdrant/qdrant:v1.20.2
+    container_name: grounded-rag-qdrant
+    restart: unless-stopped
+    ports:
+      # Bound to localhost only: no API key is configured.
+      - "127.0.0.1:6333:6333" # REST + dashboard (http://localhost:6333/dashboard)
+      - "127.0.0.1:6334:6334" # gRPC
+    volumes:
+      - ./qdrant_storage:/qdrant/storage:z
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"

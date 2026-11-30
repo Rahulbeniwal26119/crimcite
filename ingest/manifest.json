@@ -1,0 +1,2245 @@
+{
+  "manifest_version": 1,
+  "corpus": "Indian Supreme Court judgments (English)",
+  "license": "CC-BY-4.0",
+  "attribution": "Judgments of the Supreme Court of India, via the 'Indian Supreme Court Judgments' dataset by Dattam Labs on the AWS Open Data Registry (CC-BY-4.0).",
+  "pinned_on": "2026-11-28",
+  "source": {
+    "registry": "https://registry.opendata.aws/indian-supreme-court-judgments/",
+    "bucket": "s3://indian-supreme-court-judgments",
+    "bucket_url": "https://indian-supreme-court-judgments.s3.ap-south-1.amazonaws.com",
+    "metadata_key": "metadata/parquet/year=2025/metadata.parquet",
+    "metadata_sha256": "edfea4bc4dac6fe7f7f2d0f8b92b1ab09b0bdfafd5bf53819b85238a780f17ab"
+  },
+  "selection": {
+    "year": 2025,
+    "language": "english",
+    "case_type": "criminal",
+    "case_type_rule": "official case number matches /CRIMINAL|\\bCRL\\b/i",
+    "count": 100,
+    "seed": "grounded-rag-v1",
+    "method": "rank candidate ids by sha256(f'{seed}:{id}'), keep the first `count`",
+    "candidates": 347
+  },
+  "documents": [
+    {
+      "id": "2025_10_212_252",
+      "key": "data/pdf/year=2025/english/2025_10_212_252_EN.pdf",
+      "size": 297860,
+      "sha256": "da706907aebce8a74137a2ebf4ff5c31a33e46ef498a0e2be9a2771eb9f15a68",
+      "s3_etag": "370f2edcedb6418b6d6ff5f4b27d04d7",
+      "metadata": {
+        "title": "MANIKLAL SAHU versus STATE OF CHHATTISGARH",
+        "petitioner": "MANIKLAL SAHU",
+        "respondent": "STATE OF CHHATTISGARH",
+        "citation": "[2025] 10 S.C.R. 212",
+        "neutral_citation": "2025 INSC 1107",
+        "case_no": "CRIMINAL APPEAL No. 5578/2024",
+        "cnr": "ESCR010004142025",
+        "decision_date": "2025-09-12",
+        "bench": [
+          "J.B. PARDIWALA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_10_354_367",
+      "key": "data/pdf/year=2025/english/2025_10_354_367_EN.pdf",
+      "size": 141551,
+      "sha256": "4a4589cbd162204bb3858491586d0cef8c92e232b7f8abf594981a7fd585086d",
+      "s3_etag": "a8b1a92632e21089e86a722fb3d2637b",
+      "metadata": {
+        "title": "STATE OF RAJASTHAN versus PARMESHWAR RAMLAL JOSHI AND OTHERS",
+        "petitioner": "STATE OF RAJASTHAN",
+        "respondent": "PARMESHWAR RAMLAL JOSHI AND OTHERS",
+        "citation": "[2025] 10 S.C.R. 354",
+        "neutral_citation": "2025 INSC 1205",
+        "case_no": "CRIMINAL APPEAL No. 4380/2025",
+        "cnr": "ESCR010004562025",
+        "decision_date": "2025-10-08",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_10_587_630",
+      "key": "data/pdf/year=2025/english/2025_10_587_630_EN.pdf",
+      "size": 329995,
+      "sha256": "a9a7359abee27d3a5f391b0468300fdd0fab5623178a93683137998f376a76d0",
+      "s3_etag": "6b1377a4930613d4e3954cfd548ed2f1",
+      "metadata": {
+        "title": "DASHWANTH versus STATE OF TAMIL NADU",
+        "petitioner": "DASHWANTH",
+        "respondent": "STATE OF TAMIL NADU",
+        "citation": "[2025] 10 S.C.R. 587",
+        "neutral_citation": "2025 INSC 1203",
+        "case_no": "CRIMINAL APPEAL No. 3633/2024",
+        "cnr": "ESCR010004662025",
+        "decision_date": "2025-10-08",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_10_58_65",
+      "key": "data/pdf/year=2025/english/2025_10_58_65_EN.pdf",
+      "size": 137401,
+      "sha256": "cb7e200e340f100ca27275ae7d3a7e2118eb38a6d816d9685df8886e24ffbda4",
+      "s3_etag": "42562fcc47c860b12351f60c1bda777e",
+      "metadata": {
+        "title": "JUPALLY LAKSHMIKANTHA REDDY versus STATE OF ANDHRA PRADESH & ANR.",
+        "petitioner": "JUPALLY LAKSHMIKANTHA REDDY",
+        "respondent": "STATE OF ANDHRA PRADESH & ANR.",
+        "citation": "[2025] 10 S.C.R. 58",
+        "neutral_citation": "2025 INSC 1096",
+        "case_no": "CRIMINAL APPEAL No. 3951/2025",
+        "cnr": "ESCR010004072025",
+        "decision_date": "2025-09-10",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_11_291_326",
+      "key": "data/pdf/year=2025/english/2025_11_291_326_EN.pdf",
+      "size": 272532,
+      "sha256": "b2a3f0fdda7e45821a19a1dd4772cc9fada994ed1e885c1ba79ac7a7b238d459",
+      "s3_etag": "eca5103dd417a8f2b60633e08266e035",
+      "metadata": {
+        "title": "MIHIR RAJESH SHAH versus STATE OF MAHARASHTRA AND ANOTHER",
+        "petitioner": "MIHIR RAJESH SHAH",
+        "respondent": "STATE OF MAHARASHTRA AND ANOTHER",
+        "citation": "[2025] 11 S.C.R. 291",
+        "neutral_citation": "2025 INSC 1288",
+        "case_no": "CRIMINAL APPEAL No. 2195/2025",
+        "cnr": "ESCR010005712025",
+        "decision_date": "2025-11-06",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI",
+          "AUGUSTINE GEORGE MASIH"
+        ],
+        "disposal_nature": "Directions issued",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_12_152_166",
+      "key": "data/pdf/year=2025/english/2025_12_152_166_EN.pdf",
+      "size": 142316,
+      "sha256": "b3bfb45e47b74fdd6e5c46c9c209191363ba716be992514b895c5bf186f9643e",
+      "s3_etag": "72aa4f4488ffb02ccf3150216ecaf763",
+      "metadata": {
+        "title": "SURENDRA KOLI versus THE STATE OF UTTAR PRADESH & ANR.",
+        "petitioner": "SURENDRA KOLI",
+        "respondent": "THE STATE OF UTTAR PRADESH & ANR.",
+        "citation": "[2025] 12 S.C.R. 152",
+        "neutral_citation": "2025 INSC 1308",
+        "case_no": "CURATIVE PETITION (CRL) No. 60/2025",
+        "cnr": "ESCR010006602025",
+        "decision_date": "2025-11-11",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_12_273_280",
+      "key": "data/pdf/year=2025/english/2025_12_273_280_EN.pdf",
+      "size": 116168,
+      "sha256": "da99143a675023e7da2a5b2f996cd6a849deec5f97e02b5aa357112035070ebd",
+      "s3_etag": "487ca0b33b2c62c58bbe5f4e64f1cacd",
+      "metadata": {
+        "title": "ROUSANARA BEGUM versus S.K. SALAHUDDIN @ SK SALAUDDIN & ANR.",
+        "petitioner": "ROUSANARA BEGUM",
+        "respondent": "S.K. SALAHUDDIN @ SK SALAUDDIN & ANR.",
+        "citation": "[2025] 12 S.C.R. 273",
+        "neutral_citation": "2025 INSC 1375",
+        "case_no": "CRIMINAL APPEAL No. 5164/2025",
+        "cnr": "ESCR010006672025",
+        "decision_date": "2025-12-02",
+        "bench": [
+          "SANJAY KAROL"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_12_295_316",
+      "key": "data/pdf/year=2025/english/2025_12_295_316_EN.pdf",
+      "size": 218300,
+      "sha256": "dc2e87fdf9c86ae63aab4ced47c8123e8b89acc35f7c11f360087b58e46ac6dd",
+      "s3_etag": "2bb621adbf19e63b5f6c9711f8fe7702",
+      "metadata": {
+        "title": "NEERAJ KUMAR @ NEERAJ YADAV versus STATE OF U.P. & ORS.",
+        "petitioner": "NEERAJ KUMAR @ NEERAJ YADAV",
+        "respondent": "STATE OF U.P. & ORS.",
+        "citation": "[2025] 12 S.C.R. 295",
+        "neutral_citation": "2025 INSC 1386",
+        "case_no": "CRIMINAL APPEAL No. 5229/2025",
+        "cnr": "ESCR010006692025",
+        "decision_date": "2025-12-04",
+        "bench": [
+          "SANJAY KAROL"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_12_426_438",
+      "key": "data/pdf/year=2025/english/2025_12_426_438_EN.pdf",
+      "size": 154752,
+      "sha256": "7cc680e148ba5e8fabd584c1861d6c974959b39ef58a8060f7300ea4d11ca19b",
+      "s3_etag": "2d36a25dcfe90f7abb5e20baa1bc7ce4",
+      "metadata": {
+        "title": "VINEETA SRINANDAN versus HIGH COURT OF JUDICATURE AT BOMBAY ON ITS OWN MOTION",
+        "petitioner": "VINEETA SRINANDAN",
+        "respondent": "HIGH COURT OF JUDICATURE AT BOMBAY ON ITS OWN MOTION",
+        "citation": "[2025] 12 S.C.R. 426",
+        "neutral_citation": "2025 INSC 1408",
+        "case_no": "CRIMINAL APPEAL No. 2267/2025",
+        "cnr": "ESCR010006762025",
+        "decision_date": "2025-12-10",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_1105_1146",
+      "key": "data/pdf/year=2025/english/2025_1_1105_1146_EN.pdf",
+      "size": 289007,
+      "sha256": "efb88547dc4ae6e767616a0072f5d0df85b06fc812abb04b90b3985e3790c951",
+      "s3_etag": "fa7c357a9202c78aebb312d280334f49",
+      "metadata": {
+        "title": "MAHABIR & ORS. versus STATE OF HARYANA",
+        "petitioner": "MAHABIR & ORS.",
+        "respondent": "STATE OF HARYANA",
+        "citation": "[2025] 1 S.C.R. 1105",
+        "neutral_citation": "2025 INSC 120",
+        "case_no": "CRIMINAL APPEAL No. 5560/2024",
+        "cnr": "ESCR010002522025",
+        "decision_date": "2025-01-29",
+        "bench": [
+          "J.B. PARDIWALA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_1235_1255",
+      "key": "data/pdf/year=2025/english/2025_1_1235_1255_EN.pdf",
+      "size": 192472,
+      "sha256": "6655500c53e6874de578215ea0a929954f73ba23cdd5e16038bacde02dadb3c1",
+      "s3_etag": "84a42fe7216c367d364ce83feb7e0400",
+      "metadata": {
+        "title": "INOX AIR PRODUCTS LIMITED NOW KNOWN AS INOX AIR PRODUCTS PRIVATE LIMITED AND ANOTHER versus THE STATE OF ANDHRA PRADESH",
+        "petitioner": "INOX AIR PRODUCTS LIMITED NOW KNOWN AS INOX AIR PRODUCTS PRIVATE LIMITED AND ANOTHER",
+        "respondent": "THE STATE OF ANDHRA PRADESH",
+        "citation": "[2025] 1 S.C.R. 1235",
+        "neutral_citation": "2025 INSC 128",
+        "case_no": "CRIMINAL APPEAL No. 486/2025",
+        "cnr": "ESCR010002572025",
+        "decision_date": "2025-01-30",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_130_150",
+      "key": "data/pdf/year=2025/english/2025_1_130_150_EN.pdf",
+      "size": 206880,
+      "sha256": "98c889be49344b829075095bab4802d3064db95e0ced000030307f6e1c387692",
+      "s3_etag": "6d96e336e7745f2e613d529b2c4f7e42",
+      "metadata": {
+        "title": "THE STATE, CENTRAL BUREAU OF INVESTIGATION versus A. SATISH KUMAR & ORS.",
+        "petitioner": "THE STATE, CENTRAL BUREAU OF INVESTIGATION",
+        "respondent": "A. SATISH KUMAR & ORS.",
+        "citation": "[2025] 1 S.C.R. 130",
+        "neutral_citation": "2025 INSC 11",
+        "case_no": "CRIMINAL APPEAL No. 898/2024",
+        "cnr": "ESCR010000092025",
+        "decision_date": "2025-01-01",
+        "bench": [
+          "C.T. RAVIKUMAR"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_1409_1412",
+      "key": "data/pdf/year=2025/english/2025_1_1409_1412_EN.pdf",
+      "size": 83646,
+      "sha256": "ee35b9aa8f9a25768f4e0a460f75e8b423357eff9cdf73d9814a3b3e055a0d6f",
+      "s3_etag": "082388150ab11002fcb36fa73d88931e",
+      "metadata": {
+        "title": "DIRECTORATE OF ENFORCEMENT versus SUBHASH SHARMA",
+        "petitioner": "DIRECTORATE OF ENFORCEMENT",
+        "respondent": "SUBHASH SHARMA",
+        "citation": "[2025] 1 S.C.R. 1409",
+        "neutral_citation": "2025 INSC 141",
+        "case_no": "CRIMINAL APPEAL No. 310/2025",
+        "cnr": "ESCR010002642025",
+        "decision_date": "2025-01-21",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_1442_1453",
+      "key": "data/pdf/year=2025/english/2025_1_1442_1453_EN.pdf",
+      "size": 170073,
+      "sha256": "2ef0d5ec541001cc11944653ff7e0eaa10346acba117a1596b7f9801e1a74004",
+      "s3_etag": "2ad4d9b73bf39b3e679aa3e211c9133b",
+      "metadata": {
+        "title": "SMT. N. USHA RANI AND ANR. versus MOODUDULA SRINIVAS",
+        "petitioner": "SMT. N. USHA RANI AND ANR.",
+        "respondent": "MOODUDULA SRINIVAS",
+        "citation": "[2025] 1 S.C.R. 1442",
+        "neutral_citation": "2025 INSC 129",
+        "case_no": "CRIMINAL APPEAL No. 515/2025",
+        "cnr": "ESCR010002672025",
+        "decision_date": "2025-01-30",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_1524_1580",
+      "key": "data/pdf/year=2025/english/2025_1_1524_1580_EN.pdf",
+      "size": 338492,
+      "sha256": "c57df9ec0c875243817a2edcc3991fd982b64c90fa834ae474347732b798fe71",
+      "s3_etag": "98cf15784a33f331358eb50c583373eb",
+      "metadata": {
+        "title": "BHARAT AAMBALE  versus THE STATE OF CHHATTISGARH",
+        "petitioner": "BHARAT AAMBALE",
+        "respondent": "THE STATE OF CHHATTISGARH",
+        "citation": "[2025] 1 S.C.R. 1524",
+        "neutral_citation": "2025 INSC 78",
+        "case_no": "CRIMINAL APPEAL No. 250/2025",
+        "cnr": "ESCR010002732025",
+        "decision_date": "2025-01-06",
+        "bench": [
+          "J.B. PARDIWALA",
+          "R MAHADEVAN"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_184_189",
+      "key": "data/pdf/year=2025/english/2025_1_184_189_EN.pdf",
+      "size": 88308,
+      "sha256": "f4c63101866b83712721d98adca24134ddd7bc9b67402c7a3d398cbda19fa950",
+      "s3_etag": "49693b2bfd4846837dc3cb988c653b5e",
+      "metadata": {
+        "title": "FRANK VITUS versus NARCOTICS CONTROL BUREAU AND ORS.",
+        "petitioner": "FRANK VITUS",
+        "respondent": "NARCOTICS CONTROL BUREAU AND ORS.",
+        "citation": "[2025] 1 S.C.R. 184",
+        "neutral_citation": "2025 INSC 30",
+        "case_no": "CRIMINAL APPEAL No. 2814/2024",
+        "cnr": "ESCR010000132025",
+        "decision_date": "2025-01-05",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_40_61",
+      "key": "data/pdf/year=2025/english/2025_1_40_61_EN.pdf",
+      "size": 207968,
+      "sha256": "64dfdaca22b5cfcd4b4bd8097aa361b4a6f9558617515693cd03f21312302e31",
+      "s3_etag": "fb7fe11ca1d0cda486fa27bcfcd4ca17",
+      "metadata": {
+        "title": "M/S NARESH POTTERIES  versus M/S AARTI INDUSTRIES AND ANOTHER",
+        "petitioner": "M/S NARESH POTTERIES",
+        "respondent": "M/S AARTI INDUSTRIES AND ANOTHER",
+        "citation": "[2025] 1 S.C.R. 40",
+        "neutral_citation": "2025 INSC 1",
+        "case_no": "CRIMINAL APPEAL No. 7/2025",
+        "cnr": "ESCR010000032025",
+        "decision_date": "2025-01-01",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_446_461",
+      "key": "data/pdf/year=2025/english/2025_1_446_461_EN.pdf",
+      "size": 144423,
+      "sha256": "d432ab41ac55fef4326878f8c7a419b68d139156e8a2b81153f4d1c9dcd57e45",
+      "s3_etag": "c385ba0309e85481d502ee1972026544",
+      "metadata": {
+        "title": "SANJAY DUTT & ORS. versus THE STATE OF HARYANA & ANR.",
+        "petitioner": "SANJAY DUTT & ORS.",
+        "respondent": "THE STATE OF HARYANA & ANR.",
+        "citation": "[2025] 1 S.C.R. 446",
+        "neutral_citation": "2025 INSC 34",
+        "case_no": "CRIMINAL APPEAL No. 11/2025",
+        "cnr": "ESCR010000242025",
+        "decision_date": "2025-01-01",
+        "bench": [
+          "J.B. PARDIWALA",
+          "R MAHADEVAN"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_649_650",
+      "key": "data/pdf/year=2025/english/2025_1_649_650_EN.pdf",
+      "size": 72968,
+      "sha256": "f33727ba106a6dff4d77a1e4d5b9d42798b4243013673f32f8b6462b09dc309e",
+      "s3_etag": "79ee2533234e350188e0c7955461a403",
+      "metadata": {
+        "title": "MAMTA KAUR versus STATE OF PUNJAB",
+        "petitioner": "MAMTA KAUR",
+        "respondent": "STATE OF PUNJAB",
+        "citation": "[2025] 1 S.C.R. 649",
+        "neutral_citation": "2025 INSC 49",
+        "case_no": "CRIMINAL APPEAL No. 136/2025",
+        "cnr": "ESCR010002302025",
+        "decision_date": "2025-01-09",
+        "bench": [
+          "BELA M. TRIVEDI",
+          "PRASANNA BHALACHANDRA VARALE"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_657_717",
+      "key": "data/pdf/year=2025/english/2025_1_657_717_EN.pdf",
+      "size": 355787,
+      "sha256": "6ce9501c4ad2381c5fca26030e9593a6023f0d3a28b0a264ac2180040f31f222",
+      "s3_etag": "7b9ea5dce8dc2b8de2e3e3a59b210820",
+      "metadata": {
+        "title": "GOVERDHAN & ANR. versus STATE OF CHHATTISGARH",
+        "petitioner": "GOVERDHAN & ANR.",
+        "respondent": "STATE OF CHHATTISGARH",
+        "citation": "[2025] 1 S.C.R. 657",
+        "neutral_citation": "2025 INSC 47",
+        "case_no": "CRIMINAL APPEAL No. 116/2011",
+        "cnr": "ESCR010002322025",
+        "decision_date": "2025-01-09",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_869_879",
+      "key": "data/pdf/year=2025/english/2025_1_869_879_EN.pdf",
+      "size": 125825,
+      "sha256": "eab5b1d080736495ca071ee353fd24b5dd1b2cb60c689e46b495b8a9cf653a1b",
+      "s3_etag": "2b6fe8fe209c034c62767ec67111a2a1",
+      "metadata": {
+        "title": "VIJAY @ VIJAYAKUMAR versus STATE REPRESENTED BY INSPECTOR OF POLICE",
+        "petitioner": "VIJAY @ VIJAYAKUMAR",
+        "respondent": "STATE REPRESENTED BY INSPECTOR OF POLICE",
+        "citation": "[2025] 1 S.C.R. 869",
+        "neutral_citation": "2025 INSC 90",
+        "case_no": "CRIMINAL APPEAL No. 1049/2021",
+        "cnr": "ESCR010002422025",
+        "decision_date": "2025-01-16",
+        "bench": [
+          "J.B. PARDIWALA",
+          "R MAHADEVAN"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_911_933",
+      "key": "data/pdf/year=2025/english/2025_1_911_933_EN.pdf",
+      "size": 212881,
+      "sha256": "8e87e83208e22babc9e94d1c231f7430956c4dff42e30daabfdddc3f59a1352f",
+      "s3_etag": "0ee5b939f0e7c278c125fdfe20b5c485",
+      "metadata": {
+        "title": "MOHD. TAHIR HUSSAIN versus STATE OF NCT OF DELHI",
+        "petitioner": "MOHD. TAHIR HUSSAIN",
+        "respondent": "STATE OF NCT OF DELHI",
+        "citation": "[2025] 1 S.C.R. 911",
+        "neutral_citation": "2025 INSC 100",
+        "case_no": "SPECIAL LEAVE PETITION (CRIMINAL) No. 856/2025",
+        "cnr": "ESCR010002452025",
+        "decision_date": "2025-01-22",
+        "bench": [
+          "PANKAJ MITHAL"
+        ],
+        "disposal_nature": "",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_1_948_960",
+      "key": "data/pdf/year=2025/english/2025_1_948_960_EN.pdf",
+      "size": 175088,
+      "sha256": "3aef7fe76af458cae6c59c3e769c4ea6789a1493b0c42f0a98db3ebe9f74e9a2",
+      "s3_etag": "55c2c975a49a0a73877f9b740bd20880",
+      "metadata": {
+        "title": "THAMMARAYA AND ANOTHER versus THE STATE OF KARNATAKA",
+        "petitioner": "THAMMARAYA AND ANOTHER",
+        "respondent": "THE STATE OF KARNATAKA",
+        "citation": "[2025] 1 S.C.R. 948",
+        "neutral_citation": "2025 INSC 108",
+        "case_no": "CRIMINAL APPEAL No. 649/2013",
+        "cnr": "ESCR010002472025",
+        "decision_date": "2025-01-22",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_1174_1177",
+      "key": "data/pdf/year=2025/english/2025_2_1174_1177_EN.pdf",
+      "size": 80260,
+      "sha256": "5210c4302ba40da6151eb3479ce58f0edb30a7e2152bd72ac4e67c7e25fde50b",
+      "s3_etag": "d8ab9a87b034311f10b06ec671e20aae",
+      "metadata": {
+        "title": "GOPAL SINGH & ANR. versus STATE OF UTTARAKHAND",
+        "petitioner": "GOPAL SINGH & ANR.",
+        "respondent": "STATE OF UTTARAKHAND",
+        "citation": "[2025] 2 S.C.R. 1174",
+        "neutral_citation": "2025 INSC 263",
+        "case_no": "CRIMINAL APPEAL No. 1408/2014",
+        "cnr": "ESCR010003032025",
+        "decision_date": "2025-02-06",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_1405_1410",
+      "key": "data/pdf/year=2025/english/2025_2_1405_1410_EN.pdf",
+      "size": 124771,
+      "sha256": "ba1720033e8172077ce6401119ab729a0c81879fef4e82cd8d8f015bee6807e4",
+      "s3_etag": "415fa56529f863026d77b0cc06ca729d",
+      "metadata": {
+        "title": "KANISHK SINHA & ANOTHER versus THE STATE OF WEST BENGAL & ANOTHER",
+        "petitioner": "KANISHK SINHA & ANOTHER",
+        "respondent": "THE STATE OF WEST BENGAL & ANOTHER",
+        "citation": "[2025] 2 S.C.R. 1405",
+        "neutral_citation": "2025 INSC 278",
+        "case_no": "CRIMINAL APPEAL No. 966/2025",
+        "cnr": "ESCR010003352025",
+        "decision_date": "2025-02-27",
+        "bench": [
+          "SUDHANSHU DHULIA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_1416_1432",
+      "key": "data/pdf/year=2025/english/2025_2_1416_1432_EN.pdf",
+      "size": 186355,
+      "sha256": "82f57fd4086afcd516f74d0e00d9c8539bc06dd9590d5006f02f36362a485ed7",
+      "s3_etag": "f19e41098a98912b8717ad5f02d91faf",
+      "metadata": {
+        "title": "SUDERSHAN SINGH WAZIR versus STATE (NCT OF DELHI) & ORS.",
+        "petitioner": "SUDERSHAN SINGH WAZIR",
+        "respondent": "STATE (NCT OF DELHI) & ORS.",
+        "citation": "[2025] 2 S.C.R. 1416",
+        "neutral_citation": "2025 INSC 281",
+        "case_no": "CRIMINAL APPEAL No. 536-537/2025",
+        "cnr": "ESCR010003372025",
+        "decision_date": "2025-02-28",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_1433_1444",
+      "key": "data/pdf/year=2025/english/2025_2_1433_1444_EN.pdf",
+      "size": 119939,
+      "sha256": "3bcd7fc54776ac19f8d31a76037d5fdfcc9ab4b370f634a25bb7ada8cc9e58c9",
+      "s3_etag": "ba927d7e1ed0b8b13b403b6cf8e78590",
+      "metadata": {
+        "title": "MANOJ RAMESHLAL CHHABRIYA versus MAHESH PRAKASH AHUJA & ANR.",
+        "petitioner": "MANOJ RAMESHLAL CHHABRIYA",
+        "respondent": "MAHESH PRAKASH AHUJA & ANR.",
+        "citation": "[2025] 2 S.C.R. 1433",
+        "neutral_citation": "2025 INSC 282",
+        "case_no": "CRIMINAL APPEAL No. 1048/2017",
+        "cnr": "ESCR010003382025",
+        "decision_date": "2025-02-27",
+        "bench": [
+          "J.B. PARDIWALA",
+          "R MAHADEVAN"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_1534_1544",
+      "key": "data/pdf/year=2025/english/2025_2_1534_1544_EN.pdf",
+      "size": 148607,
+      "sha256": "fcca94973a9e141e074e1265fee1b8a7b18ba3fc95cf2fe58d76fe82195a1d3f",
+      "s3_etag": "1258478f5bfec3d7cbd022cdecf01ba0",
+      "metadata": {
+        "title": "UNION OF INDIA THR. I.O. NARCOTICS CONTROL BUREAU versus MAN SINGH VERMA",
+        "petitioner": "UNION OF INDIA THR. I.O. NARCOTICS CONTROL BUREAU",
+        "respondent": "MAN SINGH VERMA",
+        "citation": "[2025] 2 S.C.R. 1534",
+        "neutral_citation": "2025 INSC 292",
+        "case_no": "CRIMINAL APPEAL No. 77/2025",
+        "cnr": "ESCR010003412025",
+        "decision_date": "2025-02-28",
+        "bench": [
+          "SANJAY KAROL"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_1831_1844",
+      "key": "data/pdf/year=2025/english/2025_2_1831_1844_EN.pdf",
+      "size": 148269,
+      "sha256": "17abc432ca9f377c853fba306569a005991c85595d4958b7290c0a8e1c0d980c",
+      "s3_etag": "397bd988a2d83ff8ff6c1722bc4a89ca",
+      "metadata": {
+        "title": "ASHUTOSH PATHAK versus THE STATE OF UTTAR PRADESH & ANR. R1: STATE OF UTTAR PRADESH R2: SHIKHA PATHAK",
+        "petitioner": "ASHUTOSH PATHAK",
+        "respondent": "THE STATE OF UTTAR PRADESH & ANR. R1: STATE OF UTTAR PRADESH R2: SHIKHA PATHAK",
+        "citation": "[2025] 2 S.C.R. 1831",
+        "neutral_citation": "2025 INSC 534",
+        "case_no": "SPECIAL LEAVE PETITION (CRIMINAL) No. 10852/2024",
+        "cnr": "ESCR010003572025",
+        "decision_date": "2025-02-04",
+        "bench": [
+          "SUDHANSHU DHULIA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_187_202",
+      "key": "data/pdf/year=2025/english/2025_2_187_202_EN.pdf",
+      "size": 190316,
+      "sha256": "ceb02e2fe6ff271712fbbb13a3456e08f1237d17ea076c76e005e10d4efeed2c",
+      "s3_etag": "435648d0d7eec2a2940a177add05fa8d",
+      "metadata": {
+        "title": "MADHUSHREE DATTA versus THE STATE OF KARNATAKA & ANR.",
+        "petitioner": "MADHUSHREE DATTA",
+        "respondent": "THE STATE OF KARNATAKA & ANR.",
+        "citation": "[2025] 2 S.C.R. 187",
+        "neutral_citation": "2025 INSC 105",
+        "case_no": "CRIMINAL APPEAL No. 4884/2024",
+        "cnr": "ESCR010000412025",
+        "decision_date": "2025-01-23",
+        "bench": [
+          "DIPANKAR DATTA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_1969_2005",
+      "key": "data/pdf/year=2025/english/2025_2_1969_2005_EN.pdf",
+      "size": 226164,
+      "sha256": "ecfe849eb7b8beef802a202915cd22f93cf02e298b836ee5b05a8fbc2dac7fde",
+      "s3_etag": "234f79b67319faa6198a7bc03cac4595",
+      "metadata": {
+        "title": "JITENDER @ KALLA versus STATE (GOVT OF NCT OF DELHI) & ORS.",
+        "petitioner": "JITENDER @ KALLA",
+        "respondent": "STATE (GOVT OF NCT OF DELHI) & ORS.",
+        "citation": "[2025] 2 S.C.R. 1969",
+        "neutral_citation": "2025 INSC 249",
+        "case_no": "CRIMINAL APPEAL No. 865/2025",
+        "cnr": "ESCR010007182025",
+        "decision_date": "2025-02-20",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_2006_2034",
+      "key": "data/pdf/year=2025/english/2025_2_2006_2034_EN.pdf",
+      "size": 213264,
+      "sha256": "96eaa30671696bfa6aa7bd994ba66304189b968885e2cc3a18e5c6f1696a975a",
+      "s3_etag": "4bfa14c46ccbed501999ce5d65e3b1d3",
+      "metadata": {
+        "title": "MD. BANI ALAM MAZID @ DHAN versus STATE OF ASSAM",
+        "petitioner": "MD. BANI ALAM MAZID @ DHAN",
+        "respondent": "STATE OF ASSAM",
+        "citation": "[2025] 2 S.C.R. 2006",
+        "neutral_citation": "2025 INSC 260",
+        "case_no": "CRIMINAL APPEAL No. 1649/2011",
+        "cnr": "ESCR010007192025",
+        "decision_date": "2025-02-24",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_424_451",
+      "key": "data/pdf/year=2025/english/2025_2_424_451_EN.pdf",
+      "size": 209028,
+      "sha256": "cd0b39ff35173d56565f8f2bf078360a3da68d2052ea758997f98d578b9f8838",
+      "s3_etag": "0622d19c26e6e8320c3803e93f2b9754",
+      "metadata": {
+        "title": "VIHAAN KUMAR versus STATE OF HARYANA & ANR.",
+        "petitioner": "VIHAAN KUMAR",
+        "respondent": "STATE OF HARYANA & ANR.",
+        "citation": "[2025] 2 S.C.R. 424",
+        "neutral_citation": "2025 INSC 162",
+        "case_no": "CRIMINAL APPEAL No. 621/2025",
+        "cnr": "ESCR010000532025",
+        "decision_date": "2025-02-06",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_452_460",
+      "key": "data/pdf/year=2025/english/2025_2_452_460_EN.pdf",
+      "size": 133098,
+      "sha256": "87370baced0605240d5d5983696f8bcc483df9cc605e9b589342b4f7029c92ea",
+      "s3_etag": "287ba240ab3a9d71c63526725f6239bb",
+      "metadata": {
+        "title": "AYYUB & ORS. versus STATE OF UTTAR PRADESH & ANR.",
+        "petitioner": "AYYUB & ORS.",
+        "respondent": "STATE OF UTTAR PRADESH & ANR.",
+        "citation": "[2025] 2 S.C.R. 452",
+        "neutral_citation": "2025 INSC 168",
+        "case_no": "CRIMINAL APPEAL No. 461/2025",
+        "cnr": "ESCR010000542025",
+        "decision_date": "2025-02-06",
+        "bench": [
+          "SANJIV KHANNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_619_621",
+      "key": "data/pdf/year=2025/english/2025_2_619_621_EN.pdf",
+      "size": 66509,
+      "sha256": "06c16d829e25a99a0badb63ac02ef73a89db7e84360ad99ad21612ae01b126f8",
+      "s3_etag": "bde742deef02fa1b604bd7f2300eb731",
+      "metadata": {
+        "title": "THE STATE OF JHARKHAND versus SUNNY KUMAR @ SUNNY KUMAR SAO",
+        "petitioner": "THE STATE OF JHARKHAND",
+        "respondent": "SUNNY KUMAR @ SUNNY KUMAR SAO",
+        "citation": "[2025] 2 S.C.R. 619",
+        "neutral_citation": "2025 INSC 153",
+        "case_no": "CRIMINAL APPEAL No. 538/2025",
+        "cnr": "ESCR010001472025",
+        "decision_date": "2025-02-02",
+        "bench": [
+          "BELA M. TRIVEDI",
+          "PRASANNA BHALACHANDRA VARALE"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_708_726",
+      "key": "data/pdf/year=2025/english/2025_2_708_726_EN.pdf",
+      "size": 169102,
+      "sha256": "7d593e67e685afe361d5b90b21ef97de50de90fc7381295907b2fb71edbf0693",
+      "s3_etag": "4f6d407e18fb96ebab126e695643497c",
+      "metadata": {
+        "title": "HIRALAL BABULAL SONI versus THE STATE OF MAHARASHTRA & ORS.",
+        "petitioner": "HIRALAL BABULAL SONI",
+        "respondent": "THE STATE OF MAHARASHTRA & ORS.",
+        "citation": "[2025] 2 S.C.R. 708",
+        "neutral_citation": "2025 INSC 266",
+        "case_no": "CRIMINAL APPEAL No. 579/2012",
+        "cnr": "ESCR010001572025",
+        "decision_date": "2025-02-24",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_80_91",
+      "key": "data/pdf/year=2025/english/2025_2_80_91_EN.pdf",
+      "size": 162577,
+      "sha256": "a9c7c6c6e37046f804575c725269025ccba5986cce0a65c070dddd10bc169ccc",
+      "s3_etag": "6425c28bb6353b3cbeb4f9f8fb4f8b1e",
+      "metadata": {
+        "title": "MAHENDRA AWASE versus THE STATE OF MADHYA PRADESH",
+        "petitioner": "MAHENDRA AWASE",
+        "respondent": "THE STATE OF MADHYA PRADESH",
+        "citation": "[2025] 2 S.C.R. 80",
+        "neutral_citation": "2025 INSC 76",
+        "case_no": "CRIMINAL APPEAL No. 221/2025",
+        "cnr": "ESCR010000372025",
+        "decision_date": "2025-01-16",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_2_836_917",
+      "key": "data/pdf/year=2025/english/2025_2_836_917_EN.pdf",
+      "size": 435904,
+      "sha256": "b0490e34a2053ff269203a527a67f48e12f392398ea72dad9d55e9408a5ddb4d",
+      "s3_etag": "e7211232cb119e4ac1e9119a5064d515",
+      "metadata": {
+        "title": "THE STATE OF MADHYA PRADESH versus BALVEER SINGH",
+        "petitioner": "THE STATE OF MADHYA PRADESH",
+        "respondent": "BALVEER SINGH",
+        "citation": "[2025] 2 S.C.R. 836",
+        "neutral_citation": "2025 INSC 261",
+        "case_no": "CRIMINAL APPEAL No. 1669/2012",
+        "cnr": "ESCR010001602025",
+        "decision_date": "2025-02-23",
+        "bench": [
+          "J.B. PARDIWALA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_1174_1188",
+      "key": "data/pdf/year=2025/english/2025_3_1174_1188_EN.pdf",
+      "size": 189158,
+      "sha256": "f07eff8d936035562d45a49354dfd3ee8760988b3a21082dae568b8ba036da5b",
+      "s3_etag": "56450055354d62566bb463072f0bbc09",
+      "metadata": {
+        "title": "STATE REP. BY THE DEPUTY SUPERINTENDENT OF POLICE,  VIGILANCE AND ANTI CORRUPTION CHENNAI CITY-I DEPARTMENT versus G. EASWARAN",
+        "petitioner": "STATE REP. BY THE DEPUTY SUPERINTENDENT OF POLICE,  VIGILANCE AND ANTI CORRUPTION CHENNAI CITY-I DEPARTMENT",
+        "respondent": "G. EASWARAN",
+        "citation": "[2025] 3 S.C.R. 1174",
+        "neutral_citation": "2025 INSC 397",
+        "case_no": "CRIMINAL APPEAL No. 1405/2019",
+        "cnr": "ESCR010004442025",
+        "decision_date": "2025-03-26",
+        "bench": [
+          "PAMIDIGHANTAM SRI NARASIMHA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_1407_1430",
+      "key": "data/pdf/year=2025/english/2025_3_1407_1430_EN.pdf",
+      "size": 196845,
+      "sha256": "c61e7cc8ed94909c04ecaab3398948687fc150239b0478e71f3b55ac203904dd",
+      "s3_etag": "b2a34dfc8d69cd45ad4f25878df8daa8",
+      "metadata": {
+        "title": "YADWINDER SINGH versus LAKHI ALIAS LAKHWINDER SINGH & ANR. ETC.",
+        "petitioner": "YADWINDER SINGH",
+        "respondent": "LAKHI ALIAS LAKHWINDER SINGH & ANR. ETC.",
+        "citation": "[2025] 3 S.C.R. 1407",
+        "neutral_citation": "2025 INSC 420",
+        "case_no": "CRIMINAL APPEAL No. 1713/2025",
+        "cnr": "ESCR010004702025",
+        "decision_date": "2025-03-26",
+        "bench": [
+          "AHSANUDDIN AMANULLAH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_1431_1436",
+      "key": "data/pdf/year=2025/english/2025_3_1431_1436_EN.pdf",
+      "size": 106545,
+      "sha256": "d155bd7f2803404b665a0dc6ca0dd6cf0be6226e0b9d555212fb98e72dfe89cf",
+      "s3_etag": "78843e2bffdf9e1f8461d38f82253d1c",
+      "metadata": {
+        "title": "AKHILESH  versus STATE OF UTTAR PRADESH & ORS.",
+        "petitioner": "AKHILESH",
+        "respondent": "STATE OF UTTAR PRADESH & ORS.",
+        "citation": "[2025] 3 S.C.R. 1431",
+        "neutral_citation": "2025 INSC 431",
+        "case_no": "CRIMINAL APPEAL No. 1758/2025",
+        "cnr": "ESCR010004712025",
+        "decision_date": "2025-03-28",
+        "bench": [
+          "SUDHANSHU DHULIA",
+          "K. VINOD CHANDRAN"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_1531_1546",
+      "key": "data/pdf/year=2025/english/2025_3_1531_1546_EN.pdf",
+      "size": 156832,
+      "sha256": "0a06d8fd587ae8a02501d065d8eb4987fe1e34644a402841b1f20546b1e87b3e",
+      "s3_etag": "55cea8da5fbfd06935ec6344bee84178",
+      "metadata": {
+        "title": "DEVINDER KUMAR BANSAL versus THE STATE OF PUNJAB",
+        "petitioner": "DEVINDER KUMAR BANSAL",
+        "respondent": "THE STATE OF PUNJAB",
+        "citation": "[2025] 3 S.C.R. 1531",
+        "neutral_citation": "2025 INSC 320",
+        "case_no": "SPECIAL LEAVE PETITION (CRIMINAL) No. 3247/2025",
+        "cnr": "ESCR010006902025",
+        "decision_date": "2025-03-03",
+        "bench": [
+          "J.B. PARDIWALA",
+          "R MAHADEVAN"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_289_302",
+      "key": "data/pdf/year=2025/english/2025_3_289_302_EN.pdf",
+      "size": 152473,
+      "sha256": "435afb0359c68d4b0aef2ea13f5fb839fc100a1e5141677a8d2a8027ad2ce21d",
+      "s3_etag": "083c26abfc128997d60a5bf3e036a72d",
+      "metadata": {
+        "title": "NAUSHEY ALI & ORS. versus STATE OF U.P. & ANR.",
+        "petitioner": "NAUSHEY ALI & ORS.",
+        "respondent": "STATE OF U.P. & ANR.",
+        "citation": "[2025] 3 S.C.R. 289",
+        "neutral_citation": "2025 INSC 182",
+        "case_no": "CRIMINAL APPEAL No. 660/2025",
+        "cnr": "ESCR010000812025",
+        "decision_date": "2025-02-10",
+        "bench": [
+          "K.V. VISWANATHAN"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_303_316",
+      "key": "data/pdf/year=2025/english/2025_3_303_316_EN.pdf",
+      "size": 158172,
+      "sha256": "f41f13a06a57f8c73fbc9d4330d44677b22ea4e7aafeeb420912ff9528fced35",
+      "s3_etag": "3c4b8056b1a8967bbb47882e14d09fc0",
+      "metadata": {
+        "title": "RAJNISH SINGH @ SONI versus STATE OF U.P. AND ANOTHER",
+        "petitioner": "RAJNISH SINGH @ SONI",
+        "respondent": "STATE OF U.P. AND ANOTHER",
+        "citation": "[2025] 3 S.C.R. 303",
+        "neutral_citation": "2025 INSC 308",
+        "case_no": "CRIMINAL APPEAL No. 1055/2025",
+        "cnr": "ESCR010000832025",
+        "decision_date": "2025-03-02",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_317_324",
+      "key": "data/pdf/year=2025/english/2025_3_317_324_EN.pdf",
+      "size": 107149,
+      "sha256": "43bc01941612375eae69a5f986544b771b7ebaa023462ac80369e9015b02924f",
+      "s3_etag": "8642ddce88044cdacc25731a2488f631",
+      "metadata": {
+        "title": "SURESH versus STATE REP. BY INSPECTOR OF POLICE",
+        "petitioner": "SURESH",
+        "respondent": "STATE REP. BY INSPECTOR OF POLICE",
+        "citation": "[2025] 3 S.C.R. 317",
+        "neutral_citation": "2025 INSC 318",
+        "case_no": "CRIMINAL APPEAL No. 540/2013",
+        "cnr": "ESCR010000842025",
+        "decision_date": "2025-03-03",
+        "bench": [
+          "SUDHANSHU DHULIA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_341_366",
+      "key": "data/pdf/year=2025/english/2025_3_341_366_EN.pdf",
+      "size": 199428,
+      "sha256": "886cebeaf5c26c9c0ce9aa42a57d497419ae0fd59c1a788b189b4f85a8aaaafb",
+      "s3_etag": "32adcbc6d519c9522bf9a3dbc80de22e",
+      "metadata": {
+        "title": "THE STATE OF GOA & ANR. versus NAMITA TRIPATHI",
+        "petitioner": "THE STATE OF GOA & ANR.",
+        "respondent": "NAMITA TRIPATHI",
+        "citation": "[2025] 3 S.C.R. 341",
+        "neutral_citation": "2025 INSC 306",
+        "case_no": "CRIMINAL APPEAL No. 1060/2025",
+        "cnr": "ESCR010000862025",
+        "decision_date": "2025-03-02",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_367_376",
+      "key": "data/pdf/year=2025/english/2025_3_367_376_EN.pdf",
+      "size": 128129,
+      "sha256": "8b1fdded9a279177aff4526551d4948ce659e628b735a20668a1c73c884ff4a2",
+      "s3_etag": "09cd03c5648ed3a632bea2b2f33138a0",
+      "metadata": {
+        "title": "SHABEEN AHMAD versus THE STATE OF UTTAR PRADESH & ANR.",
+        "petitioner": "SHABEEN AHMAD",
+        "respondent": "THE STATE OF UTTAR PRADESH & ANR.",
+        "citation": "[2025] 3 S.C.R. 367",
+        "neutral_citation": "2025 INSC 307",
+        "case_no": "CRIMINAL APPEAL No. 1051/2025",
+        "cnr": "ESCR010000872025",
+        "decision_date": "2025-03-02",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_490_501",
+      "key": "data/pdf/year=2025/english/2025_3_490_501_EN.pdf",
+      "size": 130139,
+      "sha256": "e2ca72654ab5aba6110a1a68b57ed261c962e681edaa815e76ac8057e4871a79",
+      "s3_etag": "b0a4209bc656967f63e517e8fc79f070",
+      "metadata": {
+        "title": "GYANENDRA SINGH @ RAJA SINGH versus STATE OF U.P.",
+        "petitioner": "GYANENDRA SINGH @ RAJA SINGH",
+        "respondent": "STATE OF U.P.",
+        "citation": "[2025] 3 S.C.R. 490",
+        "neutral_citation": "2025 INSC 335",
+        "case_no": "CRIMINAL APPEAL No. 1257/2025",
+        "cnr": "ESCR010000932025",
+        "decision_date": "2025-03-06",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_65_79",
+      "key": "data/pdf/year=2025/english/2025_3_65_79_EN.pdf",
+      "size": 166071,
+      "sha256": "36270069a5e41ce203168bd7cf5f8c65969d82c75335253447e6b2e6a12cf8bb",
+      "s3_etag": "98ce462ea39a0a454cccccae1153adb1",
+      "metadata": {
+        "title": "JAY KISHAN AND ORS. versus THE STATE OF UTTAR PRADESH AND ORS.",
+        "petitioner": "JAY KISHAN AND ORS.",
+        "respondent": "THE STATE OF UTTAR PRADESH AND ORS.",
+        "citation": "[2025] 3 S.C.R. 65",
+        "neutral_citation": "2025 INSC 198",
+        "case_no": "CRIMINAL APPEAL No. 727/2025",
+        "cnr": "ESCR010000682025",
+        "decision_date": "2025-02-11",
+        "bench": [
+          "SUDHANSHU DHULIA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_821_840",
+      "key": "data/pdf/year=2025/english/2025_3_821_840_EN.pdf",
+      "size": 179930,
+      "sha256": "00be185694444fd3cdbc190596a55cd0979fed74879e3cffe2d8ef6317bff8cc",
+      "s3_etag": "366d3037bf03dfb4a6831d1eff4f8a5d",
+      "metadata": {
+        "title": "SUPREME COURT BAR ASSOCIATION & ANR. versus STATE OF UTTAR PRADESH & ORS.",
+        "petitioner": "SUPREME COURT BAR ASSOCIATION & ANR.",
+        "respondent": "STATE OF UTTAR PRADESH & ORS.",
+        "citation": "[2025] 3 S.C.R. 821",
+        "neutral_citation": "2025 INSC 364",
+        "case_no": "CRIMINAL APPEAL No. 3883-3884/2024",
+        "cnr": "ESCR010003812025",
+        "decision_date": "2025-03-19",
+        "bench": [
+          "BELA M. TRIVEDI"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_3_933_950",
+      "key": "data/pdf/year=2025/english/2025_3_933_950_EN.pdf",
+      "size": 199129,
+      "sha256": "059d9830ccd0ed4742aa6de8d1ea0d8e75878afaea95408c339aad633ae21ba5",
+      "s3_etag": "f9e31dd26c47f42cc7b0baf767961be0",
+      "metadata": {
+        "title": "FIROZ KHAN AKBARKHAN versus THE STATE OF MAHARASHTRA",
+        "petitioner": "FIROZ KHAN AKBARKHAN",
+        "respondent": "THE STATE OF MAHARASHTRA",
+        "citation": "[2025] 3 S.C.R. 933",
+        "neutral_citation": "2025 INSC 387",
+        "case_no": "CRIMINAL APPEAL No. 257/2013",
+        "cnr": "ESCR010003902025",
+        "decision_date": "2025-03-24",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_1320_1333",
+      "key": "data/pdf/year=2025/english/2025_4_1320_1333_EN.pdf",
+      "size": 163378,
+      "sha256": "fc8c5ec07a3f1299559962e60747c9f5162d28232ed88e55c15a91d7ae13d0b7",
+      "s3_etag": "fba66f3684e9a1b189023f7f6d908878",
+      "metadata": {
+        "title": "SUBHASH AGGARWAL versus THE STATE OF NCT OF DELHI",
+        "petitioner": "SUBHASH AGGARWAL",
+        "respondent": "THE STATE OF NCT OF DELHI",
+        "citation": "[2025] 4 S.C.R. 1320",
+        "neutral_citation": "2025 INSC 499",
+        "case_no": "CRIMINAL APPEAL No. 2038/2025",
+        "cnr": "ESCR010005092025",
+        "decision_date": "2025-04-17",
+        "bench": [
+          "SUDHANSHU DHULIA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_1507_1521",
+      "key": "data/pdf/year=2025/english/2025_4_1507_1521_EN.pdf",
+      "size": 146532,
+      "sha256": "1aa68a308143b288c6565182104c9a6974b41b6507f5a5e9e1cd92be9d7a9d1c",
+      "s3_etag": "97ff07bc2dd0aba6d92394bd17fc88b7",
+      "metadata": {
+        "title": "AEJAZ AHMAD SHEIKH versus STATE OF UTTAR PRADESH & ANR.",
+        "petitioner": "AEJAZ AHMAD SHEIKH",
+        "respondent": "STATE OF UTTAR PRADESH & ANR.",
+        "citation": "[2025] 4 S.C.R. 1507",
+        "neutral_citation": "2025 INSC 529",
+        "case_no": "CRIMINAL APPEAL No. 2142/2017",
+        "cnr": "ESCR010005222025",
+        "decision_date": "2025-04-22",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_1771_1791",
+      "key": "data/pdf/year=2025/english/2025_4_1771_1791_EN.pdf",
+      "size": 193496,
+      "sha256": "54de572cd04426f4fba153484c853fe0886e6e2a7a34ea4d98ae8885975820fe",
+      "s3_etag": "f0bded8c7dd50caee43d19fa252b2842",
+      "metadata": {
+        "title": "CENTRAL BUREAU OF INVESTIGATION versus SURENDRA PATWA & ORS",
+        "petitioner": "CENTRAL BUREAU OF INVESTIGATION",
+        "respondent": "SURENDRA PATWA & ORS",
+        "citation": "[2025] 4 S.C.R. 1771",
+        "neutral_citation": "2025 INSC 572",
+        "case_no": "CRIMINAL APPEAL No. 2199/2025",
+        "cnr": "ESCR010005402025",
+        "decision_date": "2025-04-25",
+        "bench": [
+          "M.M. SUNDRESH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_1816_1845",
+      "key": "data/pdf/year=2025/english/2025_4_1816_1845_EN.pdf",
+      "size": 233351,
+      "sha256": "dd59c99c17c33f47c9f1d3101588b489140aaddaf98ac32bfecb9e7f6429ac5d",
+      "s3_etag": "b5af76c8bc95ba30a15c35abe87004c2",
+      "metadata": {
+        "title": "CHUNNI BAI versus STATE OF CHHATTISGARH",
+        "petitioner": "CHUNNI BAI",
+        "respondent": "STATE OF CHHATTISGARH",
+        "citation": "[2025] 4 S.C.R. 1816",
+        "neutral_citation": "2025 INSC 577",
+        "case_no": "CRIMINAL APPEAL No. 2265/2025",
+        "cnr": "ESCR010005422025",
+        "decision_date": "2025-04-28",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_1914_1920",
+      "key": "data/pdf/year=2025/english/2025_4_1914_1920_EN.pdf",
+      "size": 95236,
+      "sha256": "44e8de1dd4cde26ae65222e639dad791125be28cba003462a1649d181392846d",
+      "s3_etag": "b9a1282563e36973f59e5f27bc3ad4fe",
+      "metadata": {
+        "title": "SHAKUNTLA DEVI versus THE STATE OF UTTAR PRADESH",
+        "petitioner": "SHAKUNTLA DEVI",
+        "respondent": "THE STATE OF UTTAR PRADESH",
+        "citation": "[2025] 4 S.C.R. 1914",
+        "neutral_citation": "2025 INSC 581",
+        "case_no": "CRIMINAL APPEAL No. 1131/2018",
+        "cnr": "ESCR010005462025",
+        "decision_date": "2025-04-25",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_2451_2460",
+      "key": "data/pdf/year=2025/english/2025_4_2451_2460_EN.pdf",
+      "size": 126869,
+      "sha256": "64f751e017565d81bc3307e04a235a99be7b8149b46526203d63e5bbf397fd87",
+      "s3_etag": "c9fd9321fbe68784a1aec13ce381b38e",
+      "metadata": {
+        "title": "SHENBAGAVALLI AND ORS. versus THE INSPECTOR OF POLICE, KANCHEEPURAM DISTRICT AND ANR.",
+        "petitioner": "SHENBAGAVALLI AND ORS.",
+        "respondent": "THE INSPECTOR OF POLICE, KANCHEEPURAM DISTRICT AND ANR.",
+        "citation": "[2025] 4 S.C.R. 2451",
+        "neutral_citation": "2025 INSC 607",
+        "case_no": "CRIMINAL APPEAL No. 4268/2024",
+        "cnr": "ESCR010007032025",
+        "decision_date": "2025-04-30",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_2473_2483",
+      "key": "data/pdf/year=2025/english/2025_4_2473_2483_EN.pdf",
+      "size": 113627,
+      "sha256": "45a74017ff8ddd77c2acb041bb73865d273e6c69dcef32d84d56bec6c3534b84",
+      "s3_etag": "8f6b9755ab1dea8da040abc0c0cc138e",
+      "metadata": {
+        "title": "SURESH KUMAR AGARWAL versus M/S HALDIA STEELS LIMITED & ANR",
+        "petitioner": "SURESH KUMAR AGARWAL",
+        "respondent": "M/S HALDIA STEELS LIMITED & ANR",
+        "citation": "[2025] 4 S.C.R. 2473",
+        "neutral_citation": "2025 INSC 636",
+        "case_no": "CRIMINAL APPEAL No. 1952/2025",
+        "cnr": "ESCR010007062025",
+        "decision_date": "2025-04-15",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Case Allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_2484_2496",
+      "key": "data/pdf/year=2025/english/2025_4_2484_2496_EN.pdf",
+      "size": 152087,
+      "sha256": "dc22dee981a700bb0d28036673e49aa42a1c9df38f1a01c1a785016e400292ea",
+      "s3_etag": "9e09110a48e3925350d6752614d5e981",
+      "metadata": {
+        "title": "G.V. ADHIMOOLAM & ORS. versus THE INSPECTOR OF POLICE & ANR.",
+        "petitioner": "G.V. ADHIMOOLAM & ORS.",
+        "respondent": "THE INSPECTOR OF POLICE & ANR.",
+        "citation": "[2025] 4 S.C.R. 2484",
+        "neutral_citation": "2025 INSC 681",
+        "case_no": "CRIMINAL APPEAL No. 1797/2025",
+        "cnr": "ESCR010007132025",
+        "decision_date": "2025-04-04",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_2500_2535",
+      "key": "data/pdf/year=2025/english/2025_4_2500_2535_EN.pdf",
+      "size": 244208,
+      "sha256": "23da994be2244f7bf758b14927db7b5985462b0b5949f4f604504dbb78fa9412",
+      "s3_etag": "2df467efe0cdac131ecbfbd25233a350",
+      "metadata": {
+        "title": "SACHIN versus STATE OF MAHARASHTRA",
+        "petitioner": "SACHIN",
+        "respondent": "STATE OF MAHARASHTRA",
+        "citation": "[2025] 4 S.C.R. 2500",
+        "neutral_citation": "2025 INSC 716",
+        "case_no": "CRIMINAL APPEAL No. 2073/2025",
+        "cnr": "ESCR010007082025",
+        "decision_date": "2025-04-21",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_2536_2548",
+      "key": "data/pdf/year=2025/english/2025_4_2536_2548_EN.pdf",
+      "size": 148504,
+      "sha256": "60d125b08b28398c85ad0c57c92c24bb3d4ceec7f896fc0e7a6296036d3c6706",
+      "s3_etag": "120afebbb91fdf66ad25939dd83b6273",
+      "metadata": {
+        "title": "DASHRATH versus THE STATE OF MAHARASHTRA",
+        "petitioner": "DASHRATH",
+        "respondent": "THE STATE OF MAHARASHTRA",
+        "citation": "[2025] 4 S.C.R. 2536",
+        "neutral_citation": "2025 INSC 654",
+        "case_no": "CRIMINAL APPEAL No. 2120/2025",
+        "cnr": "ESCR010007092025",
+        "decision_date": "2025-04-24",
+        "bench": [
+          "DIPANKAR DATTA"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_608_616",
+      "key": "data/pdf/year=2025/english/2025_4_608_616_EN.pdf",
+      "size": 136201,
+      "sha256": "07e3c19a09331bc9d5714de34abd5f658bf5355a0319cc23b7b1ad9f299ea159",
+      "s3_etag": "f3cbaaf232d52e6637e96b7dd814afef",
+      "metadata": {
+        "title": "STATE OF KARNATAKA versus SRI CHANNAKESHAVA.H.D. & ANR.",
+        "petitioner": "STATE OF KARNATAKA",
+        "respondent": "SRI CHANNAKESHAVA.H.D. & ANR.",
+        "citation": "[2025] 4 S.C.R. 608",
+        "neutral_citation": "2025 INSC 471",
+        "case_no": "CRIMINAL APPEAL No. 1849/2025",
+        "cnr": "ESCR010001272025",
+        "decision_date": "2025-04-07",
+        "bench": [
+          "SUDHANSHU DHULIA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_617_624",
+      "key": "data/pdf/year=2025/english/2025_4_617_624_EN.pdf",
+      "size": 99973,
+      "sha256": "39b0d8cd9a09b06a99f4fbd2a9013e21f24cdfa04d1ab93e4501ecb6246224e6",
+      "s3_etag": "9c69082c02a4ac9e3f082dc49436f946",
+      "metadata": {
+        "title": "STATE (NCT) OF DELHI versus RAJEEV SHARMA",
+        "petitioner": "STATE (NCT) OF DELHI",
+        "respondent": "RAJEEV SHARMA",
+        "citation": "[2025] 4 S.C.R. 617",
+        "neutral_citation": "2025 INSC 456",
+        "case_no": "CRIMINAL APPEAL No. 608/2021",
+        "cnr": "ESCR010001282025",
+        "decision_date": "2025-04-02",
+        "bench": [
+          "BELA M. TRIVEDI",
+          "PRASANNA BHALACHANDRA VARALE"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_71_94",
+      "key": "data/pdf/year=2025/english/2025_4_71_94_EN.pdf",
+      "size": 175741,
+      "sha256": "f71187ad12a37ced86c32a5a314707e23550eadb96c4cd55517ea83a6c9e27ff",
+      "s3_etag": "0bd6b1eec4f13ece1c2995184b31fbf0",
+      "metadata": {
+        "title": "PRADEEP NIRANKARNATH SHARMA versus DIRECTORATE OF ENFORCEMENT & ANR.",
+        "petitioner": "PRADEEP NIRANKARNATH SHARMA",
+        "respondent": "DIRECTORATE OF ENFORCEMENT & ANR.",
+        "citation": "[2025] 4 S.C.R. 71",
+        "neutral_citation": "2025 INSC 349",
+        "case_no": "CRIMINAL APPEAL No. 1314/2025",
+        "cnr": "ESCR010001042025",
+        "decision_date": "2025-03-16",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_835_984",
+      "key": "data/pdf/year=2025/english/2025_4_835_984_EN.pdf",
+      "size": 717972,
+      "sha256": "bfb08f389e7fa550f87381ac0c1b356e8ad4d842ec917f731baaa570d916508c",
+      "s3_etag": "a4726d0a9b80169e9fba35cdd70b445b",
+      "metadata": {
+        "title": "DIRECTORATE OF REVENUE INTELLIGENCE versus RAJ KUMAR ARORA & ORS.",
+        "petitioner": "DIRECTORATE OF REVENUE INTELLIGENCE",
+        "respondent": "RAJ KUMAR ARORA & ORS.",
+        "citation": "[2025] 4 S.C.R. 835",
+        "neutral_citation": "2025 INSC 498",
+        "case_no": "CRIMINAL APPEAL No. 1319/2013",
+        "cnr": "ESCR010004882025",
+        "decision_date": "2025-04-17",
+        "bench": [
+          "J.B. PARDIWALA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_4_95_119",
+      "key": "data/pdf/year=2025/english/2025_4_95_119_EN.pdf",
+      "size": 215506,
+      "sha256": "59d1ba25278d9a606380c93b7f6d745143bf1ce4e0188568fe1b1bd7636d7975",
+      "s3_etag": "fc9096f6a82addaf2567e037f606729d",
+      "metadata": {
+        "title": "STATE OF RAJASTHAN versus CHATRA",
+        "petitioner": "STATE OF RAJASTHAN",
+        "respondent": "CHATRA",
+        "citation": "[2025] 4 S.C.R. 95",
+        "neutral_citation": "2025 INSC 360",
+        "case_no": "CRIMINAL APPEAL No. 586/2017",
+        "cnr": "ESCR010001052025",
+        "decision_date": "2025-03-17",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_1014_1022",
+      "key": "data/pdf/year=2025/english/2025_5_1014_1022_EN.pdf",
+      "size": 112791,
+      "sha256": "c4dbe4d581cafa895ddead882162b520396eb8ae11e6a766512b8c78f7de957f",
+      "s3_etag": "17a2519c504a37c423c6ece0846f3ff9",
+      "metadata": {
+        "title": "CENTRAL BUREAU OF INVESTIGATION versus SEKH JAMIR HOSSAIN AND ORS.",
+        "petitioner": "CENTRAL BUREAU OF INVESTIGATION",
+        "respondent": "SEKH JAMIR HOSSAIN AND ORS.",
+        "citation": "[2025] 5 S.C.R. 1014",
+        "neutral_citation": "2025 INSC 788",
+        "case_no": "CRIMINAL APPEAL No. 2880/2025",
+        "cnr": "ESCR010005762025",
+        "decision_date": "2025-05-29",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_1047_1053",
+      "key": "data/pdf/year=2025/english/2025_5_1047_1053_EN.pdf",
+      "size": 100605,
+      "sha256": "0c9058b53ae497b1f53f0d6a7f7ebeca83f1430b576baa0c39255a06e12843fd",
+      "s3_etag": "6cff86e4c7249c2709d5e2fd4ba2bdfc",
+      "metadata": {
+        "title": "IN RE : ALARMING RISE IN THE NUMBER OF REPORTED CHILD RAPE INCIDENTS versus",
+        "petitioner": "",
+        "respondent": "",
+        "citation": "[2025] 5 S.C.R. 1047",
+        "neutral_citation": "2025 INSC 695",
+        "case_no": "SUO MOTO WRIT PETITION (CRIMINAL) No. 1/2019",
+        "cnr": "ESCR010005792025",
+        "decision_date": "2025-05-15",
+        "bench": [
+          "BELA M. TRIVEDI",
+          "PRASANNA BHALACHANDRA VARALE"
+        ],
+        "disposal_nature": "",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_1933_1982",
+      "key": "data/pdf/year=2025/english/2025_5_1933_1982_EN.pdf",
+      "size": 299354,
+      "sha256": "ca1fe2978acb1a6be5e5a716b1952a101c81e2cf1904d682857aae64aa696bc8",
+      "s3_etag": "70b97773274668d64e8b48476e4a4bf5",
+      "metadata": {
+        "title": "JITENDER @ KALLA versus STATE (GOVT. OF NCT OF DELHI) AND ANR.",
+        "petitioner": "JITENDER @ KALLA",
+        "respondent": "STATE (GOVT. OF NCT OF DELHI) AND ANR.",
+        "citation": "[2025] 5 S.C.R. 1933",
+        "neutral_citation": "2025 INSC 667",
+        "case_no": "CRIMINAL APPEAL No. 865/2025",
+        "cnr": "ESCR010007652025",
+        "decision_date": "2025-05-13",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Reference answered",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_2448_2485",
+      "key": "data/pdf/year=2025/english/2025_5_2448_2485_EN.pdf",
+      "size": 253164,
+      "sha256": "41d7934cb5fb3067ca9891e05e2df712179a5ded673a2f9bca2a7274f003c97b",
+      "s3_etag": "4fa3d909500bc8ca2e6ed2724b403217",
+      "metadata": {
+        "title": "VINOD BIHARI LAL versus STATE OF UTTAR PRADESH & ANR.",
+        "petitioner": "VINOD BIHARI LAL",
+        "respondent": "STATE OF UTTAR PRADESH & ANR.",
+        "citation": "[2025] 5 S.C.R. 2448",
+        "neutral_citation": "2025 INSC 767",
+        "case_no": "CRIMINAL APPEAL No. 777/2025",
+        "cnr": "ESCR010007752025",
+        "decision_date": "2025-05-23",
+        "bench": [
+          "J.B. PARDIWALA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_2648_2657",
+      "key": "data/pdf/year=2025/english/2025_5_2648_2657_EN.pdf",
+      "size": 119369,
+      "sha256": "2a8d02410f570c3143857ff1cfa60aa3e5a6236021c127ab082566c194fdf089",
+      "s3_etag": "775178fae14e1b13c6587dd343430e0c",
+      "metadata": {
+        "title": "RAVINDER SINGH SIDHU versus THE STATE OF PUNJAB & ORS.",
+        "petitioner": "RAVINDER SINGH SIDHU",
+        "respondent": "THE STATE OF PUNJAB & ORS.",
+        "citation": "[2025] 5 S.C.R. 2648",
+        "neutral_citation": "2025 INSC 727",
+        "case_no": "WRIT PETITION (CRIMINAL) No. 394/2024",
+        "cnr": "ESCR010008412025",
+        "decision_date": "2025-05-19",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_425_434",
+      "key": "data/pdf/year=2025/english/2025_5_425_434_EN.pdf",
+      "size": 121001,
+      "sha256": "f5c7131f1f683e8312e799c7cdadc8cd9c8e638958cb244addca4902714090ca",
+      "s3_etag": "a1608a62e2689a2c2b6fe4482ea0df03",
+      "metadata": {
+        "title": "BISWAJYOTI CHATTERJEE versus STATE OF WEST BENGAL & ANR.",
+        "petitioner": "BISWAJYOTI CHATTERJEE",
+        "respondent": "STATE OF WEST BENGAL & ANR.",
+        "citation": "[2025] 5 S.C.R. 425",
+        "neutral_citation": "2025 INSC 458",
+        "case_no": "CRIMINAL APPEAL No. 1842/2025",
+        "cnr": "ESCR010001692025",
+        "decision_date": "2025-04-06",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Case Allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_522_615",
+      "key": "data/pdf/year=2025/english/2025_5_522_615_EN.pdf",
+      "size": 468612,
+      "sha256": "5b16681d26dac5004570f6c8b22f950982563685d6e9f4cf8d35222245999241",
+      "s3_etag": "d0c113bfb2e76735a1b39a7d6d29e60c",
+      "metadata": {
+        "title": "PINKI versus STATE OF UTTAR PRADESH AND ANR.",
+        "petitioner": "PINKI",
+        "respondent": "STATE OF UTTAR PRADESH AND ANR.",
+        "citation": "[2025] 5 S.C.R. 522",
+        "neutral_citation": "2025 INSC 482",
+        "case_no": "CRIMINAL APPEAL No. 1927/2025",
+        "cnr": "ESCR010001752025",
+        "decision_date": "2025-04-14",
+        "bench": [
+          "J.B. PARDIWALA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_5_735_740",
+      "key": "data/pdf/year=2025/english/2025_5_735_740_EN.pdf",
+      "size": 104559,
+      "sha256": "5c9cbe2c31fc2ce3721f830b295ed420673ac366b821e5e4371669eb36b5b265",
+      "s3_etag": "4993f1b0171ebec8bba3c2084c21364b",
+      "metadata": {
+        "title": "BALJINDER SINGH ALIAS AMAN versus STATE OF PUNJAB & ANR.",
+        "petitioner": "BALJINDER SINGH ALIAS AMAN",
+        "respondent": "STATE OF PUNJAB & ANR.",
+        "citation": "[2025] 5 S.C.R. 735",
+        "neutral_citation": "2025 INSC 796",
+        "case_no": "CRIMINAL APPEAL No. 2629/2025",
+        "cnr": "ESCR010004262025",
+        "decision_date": "2025-05-16",
+        "bench": [
+          "B.V. NAGARATHNA",
+          "SATISH CHANDRA SHARMA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_6_266_279",
+      "key": "data/pdf/year=2025/english/2025_6_266_279_EN.pdf",
+      "size": 146871,
+      "sha256": "f170116990aa7fc40b8b90c76cdd0b2afff953413ed89fe28518b6e285f28595",
+      "s3_etag": "605923b1245bb8ad915d97da8727b589",
+      "metadata": {
+        "title": "TUKESH SINGH & ORS. versus STATE OF CHHATTISGARH",
+        "petitioner": "TUKESH SINGH & ORS.",
+        "respondent": "STATE OF CHHATTISGARH",
+        "citation": "[2025] 6 S.C.R. 266",
+        "neutral_citation": "2025 INSC 683",
+        "case_no": "CRIMINAL APPEAL No. 1157/2011",
+        "cnr": "ESCR010001922025",
+        "decision_date": "2025-05-13",
+        "bench": [
+          "ABHAY S. OKA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_6_307_309",
+      "key": "data/pdf/year=2025/english/2025_6_307_309_EN.pdf",
+      "size": 78726,
+      "sha256": "41c633bebdf1e12414ae7155df1a9b918a70f5aec6b4a46456e2ac952e571ae8",
+      "s3_etag": "887d1a0d89ae58a7fcbed6b0a815d52a",
+      "metadata": {
+        "title": "GOPAL GOVIND LAKADE & ANR. versus THE STATE OF MAHARASHTRA & ANR.",
+        "petitioner": "GOPAL GOVIND LAKADE & ANR.",
+        "respondent": "THE STATE OF MAHARASHTRA & ANR.",
+        "citation": "[2025] 6 S.C.R. 307",
+        "neutral_citation": "2025 INSC 658",
+        "case_no": "CRIMINAL APPEAL No. 2483/2025",
+        "cnr": "ESCR010001962025",
+        "decision_date": "2025-05-05",
+        "bench": [
+          "B.V. NAGARATHNA",
+          "SATISH CHANDRA SHARMA"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_6_382_394",
+      "key": "data/pdf/year=2025/english/2025_6_382_394_EN.pdf",
+      "size": 156597,
+      "sha256": "0657dbd03210a5bc8585eb7944c281d46f27263394cd5a35cc6a3a1c88cbabe3",
+      "s3_etag": "b7adb3f936a3c33bba94f59a09dfe88d",
+      "metadata": {
+        "title": "RAJESH CHADDHA versus STATE OF UTTAR PRADESH",
+        "petitioner": "RAJESH CHADDHA",
+        "respondent": "STATE OF UTTAR PRADESH",
+        "citation": "[2025] 6 S.C.R. 382",
+        "neutral_citation": "2025 INSC 671",
+        "case_no": "CRIMINAL APPEAL No. 2635/2025",
+        "cnr": "ESCR010002012025",
+        "decision_date": "2025-05-12",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_1208_1220",
+      "key": "data/pdf/year=2025/english/2025_7_1208_1220_EN.pdf",
+      "size": 156599,
+      "sha256": "7080fc25946ea5c169a33964a7f5b571efdb62ac81832176be43a94b0a1ed107",
+      "s3_etag": "cc720ae01d3cb212668a373fa3d7822c",
+      "metadata": {
+        "title": "MALA CHOUDHARY & ANR. versus STATE OF TELANGANA & ANR.",
+        "petitioner": "MALA CHOUDHARY & ANR.",
+        "respondent": "STATE OF TELANGANA & ANR.",
+        "citation": "[2025] 7 S.C.R. 1208",
+        "neutral_citation": "2025 INSC 870",
+        "case_no": "CRIMINAL APPEAL No. 3052/2025",
+        "cnr": "ESCR010007902025",
+        "decision_date": "2025-07-18",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_1538_1542",
+      "key": "data/pdf/year=2025/english/2025_7_1538_1542_EN.pdf",
+      "size": 106013,
+      "sha256": "84fd30c00ec1fc116a1b3f1ffc57a838a146d6e5fadb53993b59be04020ed745",
+      "s3_etag": "8a7bff786bee58a137d227da228219a0",
+      "metadata": {
+        "title": "SATAURAM MANDAVI versus THE STATE OF CHHATTISGARH & ANR.",
+        "petitioner": "SATAURAM MANDAVI",
+        "respondent": "THE STATE OF CHHATTISGARH & ANR.",
+        "citation": "[2025] 7 S.C.R. 1538",
+        "neutral_citation": "2025 INSC 892",
+        "case_no": "CRIMINAL APPEAL No. 3179/2025",
+        "cnr": "ESCR010008052025",
+        "decision_date": "2025-07-25",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_1858_1878",
+      "key": "data/pdf/year=2025/english/2025_7_1858_1878_EN.pdf",
+      "size": 163312,
+      "sha256": "d9b17d9afc9a68b69ccc30ada3abd39741e70f556aa5795c10a7f944929069c9",
+      "s3_etag": "48a59d338f5550b194ce6c3540b8261b",
+      "metadata": {
+        "title": "SATENDER KUMAR ANTIL versus CENTRAL BUREAU OF INVESTIGATION & ANR.",
+        "petitioner": "SATENDER KUMAR ANTIL",
+        "respondent": "CENTRAL BUREAU OF INVESTIGATION & ANR.",
+        "citation": "[2025] 7 S.C.R. 1858",
+        "neutral_citation": "2025 INSC 909",
+        "case_no": "SPECIAL LEAVE PETITION (CRIMINAL) No. 5191/2021",
+        "cnr": "ESCR010008212025",
+        "decision_date": "2025-07-16",
+        "bench": [
+          "M.M. SUNDRESH",
+          "N KOTISWAR SINGH"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_1969_1979",
+      "key": "data/pdf/year=2025/english/2025_7_1969_1979_EN.pdf",
+      "size": 130075,
+      "sha256": "b153a92fddfda174d2c4ef1c24d1f30389546710aa02fcde945fe90461e9e6cd",
+      "s3_etag": "b1b579ff3185c87dc371cf5ba917e782",
+      "metadata": {
+        "title": "MANCHU MOHAN BABU versus STATE OF ANDHRA PRADESH & ANOTHER",
+        "petitioner": "MANCHU MOHAN BABU",
+        "respondent": "STATE OF ANDHRA PRADESH & ANOTHER",
+        "citation": "[2025] 7 S.C.R. 1969",
+        "neutral_citation": "2025 INSC 916",
+        "case_no": "CRIMINAL APPEAL No. 3298/2025",
+        "cnr": "ESCR010008252025",
+        "decision_date": "2025-07-31",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_2073_2084",
+      "key": "data/pdf/year=2025/english/2025_7_2073_2084_EN.pdf",
+      "size": 157391,
+      "sha256": "0ae493a597ac8a8bf1ccfc5633cc417478edf57f443c48d67d4dc917ac6cd8f4",
+      "s3_etag": "28ceabc251592bd7ce872ca3b397531d",
+      "metadata": {
+        "title": "MADDURI GANGARAJU @ BABU RAO versus MADDURI SUNANDA & OTHERS",
+        "petitioner": "MADDURI GANGARAJU @ BABU RAO",
+        "respondent": "MADDURI SUNANDA & OTHERS",
+        "citation": "[2025] 7 S.C.R. 2073",
+        "neutral_citation": "2025 INSC 991",
+        "case_no": "CRIMINAL APPEAL No. 1802/2013",
+        "cnr": "ESCR010008312025",
+        "decision_date": "2025-07-30",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_2085_2095",
+      "key": "data/pdf/year=2025/english/2025_7_2085_2095_EN.pdf",
+      "size": 158280,
+      "sha256": "baa5775533aa9e3c07cef44e7614d0c6577b528a0509518618c640babea8bc04",
+      "s3_etag": "7f03f7c4464c3214626a10d9c1e3eb74",
+      "metadata": {
+        "title": "SHAILYAMANYU SINGH versus STATE OF MAHARASHTRA",
+        "petitioner": "SHAILYAMANYU SINGH",
+        "respondent": "STATE OF MAHARASHTRA",
+        "citation": "[2025] 7 S.C.R. 2085",
+        "neutral_citation": "2025 INSC 995",
+        "case_no": "CRIMINAL APPEAL No. 3104/2025",
+        "cnr": "ESCR010008322025",
+        "decision_date": "2025-07-22",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_2108_2147",
+      "key": "data/pdf/year=2025/english/2025_7_2108_2147_EN.pdf",
+      "size": 272807,
+      "sha256": "5ddb153be668d15f428eeabc20ff9f4184a5f3f0a1d0e40a653a0d6d1da4163f",
+      "s3_etag": "eae0c7b4d5577adcb1402f8121a96196",
+      "metadata": {
+        "title": "KHEM SINGH (D) THROUGH LRS versus STATE OF UTTARANCHAL (NOW STATE OF UTTARAKHAND) & ANOTHER ETC.",
+        "petitioner": "KHEM SINGH (D) THROUGH LRS",
+        "respondent": "STATE OF UTTARANCHAL (NOW STATE OF UTTARAKHAND) & ANOTHER ETC.",
+        "citation": "[2025] 7 S.C.R. 2108",
+        "neutral_citation": "2025 INSC 1024",
+        "case_no": "CRIMINAL APPEAL No. 1330/2017",
+        "cnr": "ESCR010008342025",
+        "decision_date": "2025-07-31",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_331_345",
+      "key": "data/pdf/year=2025/english/2025_7_331_345_EN.pdf",
+      "size": 177806,
+      "sha256": "4a6e2974628193522ed20b6a46878b587094201d7629f25f42ccf151efd78090",
+      "s3_etag": "7ea2d4e3a30087ea9f57bb9b03dfbe5f",
+      "metadata": {
+        "title": "GHANSHYAM SONI versus STATE (GOVT. OF NCT OF DELHI) & ANR.",
+        "petitioner": "GHANSHYAM SONI",
+        "respondent": "STATE (GOVT. OF NCT OF DELHI) & ANR.",
+        "citation": "[2025] 7 S.C.R. 331",
+        "neutral_citation": "2025 INSC 803",
+        "case_no": "CRIMINAL APPEAL No. 2894/2025",
+        "cnr": "ESCR010002752025",
+        "decision_date": "2025-06-04",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_407_426",
+      "key": "data/pdf/year=2025/english/2025_7_407_426_EN.pdf",
+      "size": 190793,
+      "sha256": "8e84dea726857396bcfafd861b454114a126180fbb5ad924df78caaa8c1c58fe",
+      "s3_etag": "d6b09435dc6a5c8fa31b9f20841fb8cc",
+      "metadata": {
+        "title": "VAIBHAV versus THE STATE OF MAHARASHTRA",
+        "petitioner": "VAIBHAV",
+        "respondent": "THE STATE OF MAHARASHTRA",
+        "citation": "[2025] 7 S.C.R. 407",
+        "neutral_citation": "2025 INSC 800",
+        "case_no": "CRIMINAL APPEAL No. 1643/2012",
+        "cnr": "ESCR010002812025",
+        "decision_date": "2025-06-04",
+        "bench": [
+          "B.V. NAGARATHNA"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_7_984_1040",
+      "key": "data/pdf/year=2025/english/2025_7_984_1040_EN.pdf",
+      "size": 390053,
+      "sha256": "bf0614f6ba2972d5102239b400023bd6251913654274aed159b0e9c70e5c7925",
+      "s3_etag": "ce7fd50dfda2a4ec236de94c7fb91578",
+      "metadata": {
+        "title": "KATTAVELLAI @ DEVAKAR versus STATE OF TAMILNADU",
+        "petitioner": "KATTAVELLAI @ DEVAKAR",
+        "respondent": "STATE OF TAMILNADU",
+        "citation": "[2025] 7 S.C.R. 984",
+        "neutral_citation": "2025 INSC 845",
+        "case_no": "CRIMINAL APPEAL No. 1672/2019",
+        "cnr": "ESCR010007832025",
+        "decision_date": "2025-07-15",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_8_1040_1052",
+      "key": "data/pdf/year=2025/english/2025_8_1040_1052_EN.pdf",
+      "size": 154013,
+      "sha256": "32ceba67a1cfc1e1c11e57e46afea22a3868e40f478895e460a11f3031c8142f",
+      "s3_etag": "2a650c07dfabeb623ef165c7b4ab326a",
+      "metadata": {
+        "title": "SD. SHABUDDIN versus THE STATE OF TELANGANA",
+        "petitioner": "SD. SHABUDDIN",
+        "respondent": "THE STATE OF TELANGANA",
+        "citation": "[2025] 8 S.C.R. 1040",
+        "neutral_citation": "2025 INSC 999",
+        "case_no": "CRIMINAL APPEAL No. 3605/2025",
+        "cnr": "ESCR010006292025",
+        "decision_date": "2025-08-19",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_8_1525_1531",
+      "key": "data/pdf/year=2025/english/2025_8_1525_1531_EN.pdf",
+      "size": 127979,
+      "sha256": "381c12235e9c46968bb24c76c0c5f089ceeb3db75def3786cbe8c54c65f6c635",
+      "s3_etag": "d603ce6a86099aa499119d5bf6e49e37",
+      "metadata": {
+        "title": "RAVINDRA PRATAP SHAHI versus STATE OF U.P. & ORS.",
+        "petitioner": "RAVINDRA PRATAP SHAHI",
+        "respondent": "STATE OF U.P. & ORS.",
+        "citation": "[2025] 8 S.C.R. 1525",
+        "neutral_citation": "2025 INSC 1039",
+        "case_no": "CRIMINAL APPEAL No. 3700/2025",
+        "cnr": "ESCR010006542025",
+        "decision_date": "2025-08-25",
+        "bench": [
+          "SANJAY KAROL"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_8_2437_2466",
+      "key": "data/pdf/year=2025/english/2025_8_2437_2466_EN.pdf",
+      "size": 222919,
+      "sha256": "5ce4281ce47db5f0897e35e4fcd52d1be87c2a9e0b1f33d23769951af1acca44",
+      "s3_etag": "83e9f1ada56c98a4ce88af5743e4947b",
+      "metadata": {
+        "title": "MANOJ TEJRAJ JAIN versus STATE OF GUJARAT",
+        "petitioner": "MANOJ TEJRAJ JAIN",
+        "respondent": "STATE OF GUJARAT",
+        "citation": "[2025] 8 S.C.R. 2437",
+        "neutral_citation": "2025 INSC 1090",
+        "case_no": "CRIMINAL APPEAL No. 5179/2024",
+        "cnr": "ESCR010008612025",
+        "decision_date": "2025-08-28",
+        "bench": [
+          "J.B. PARDIWALA",
+          "K.V. VISWANATHAN"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_8_243_256",
+      "key": "data/pdf/year=2025/english/2025_8_243_256_EN.pdf",
+      "size": 156238,
+      "sha256": "922d1e43b01745a22de6ccad97cf664e47b4231e4015f08f732111a7f09da6fd",
+      "s3_etag": "aff4559f8eeb4ed78212d5c002eb8964",
+      "metadata": {
+        "title": "JAI PRAKASH versus STATE OF UTTARAKHAND",
+        "petitioner": "JAI PRAKASH",
+        "respondent": "STATE OF UTTARAKHAND",
+        "citation": "[2025] 8 S.C.R. 243",
+        "neutral_citation": "2025 INSC 861",
+        "case_no": "CRIMINAL APPEAL No. 331/2022",
+        "cnr": "ESCR010003162025",
+        "decision_date": "2025-07-16",
+        "bench": [
+          "VIKRAM NATH"
+        ],
+        "disposal_nature": "Case Partly allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_8_289_304",
+      "key": "data/pdf/year=2025/english/2025_8_289_304_EN.pdf",
+      "size": 157781,
+      "sha256": "ed606dc4c584f02bfb234cd5c1042d93d24eaa7f2dd0d52e7e609060c89a7f07",
+      "s3_etag": "5a59e4247dc6fa3742118137be647f7c",
+      "metadata": {
+        "title": "NARAYAN DAS versus STATE OF CHHATTISGARH",
+        "petitioner": "NARAYAN DAS",
+        "respondent": "STATE OF CHHATTISGARH",
+        "citation": "[2025] 8 S.C.R. 289",
+        "neutral_citation": "2025 INSC 872",
+        "case_no": "SPECIAL LEAVE PETITION (CRIMINAL) No. 10310/2025",
+        "cnr": "ESCR010003192025",
+        "decision_date": "2025-07-17",
+        "bench": [
+          "J.B. PARDIWALA",
+          "R MAHADEVAN"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_8_919_935",
+      "key": "data/pdf/year=2025/english/2025_8_919_935_EN.pdf",
+      "size": 175605,
+      "sha256": "06730b30bc951c6019cb1c57d7a2177ce89d54610c46ef9765eaccc0b0ae28cd",
+      "s3_etag": "c9bd4ace282c0204c2e94d6f6fa149b9",
+      "metadata": {
+        "title": "SHANTI DEVI versus STATE OF HARYANA",
+        "petitioner": "SHANTI DEVI",
+        "respondent": "STATE OF HARYANA",
+        "citation": "[2025] 8 S.C.R. 919",
+        "neutral_citation": "2025 INSC 987",
+        "case_no": "CRIMINAL APPEAL No. 2861/2025",
+        "cnr": "ESCR010006222025",
+        "decision_date": "2025-08-06",
+        "bench": [
+          "MANOJ MISRA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_9_108_112",
+      "key": "data/pdf/year=2025/english/2025_9_108_112_EN.pdf",
+      "size": 93085,
+      "sha256": "5964d3e80668b46a0d748c0025bb0342bf68eb3cedc34b0722497c7a21db864d",
+      "s3_etag": "ea19d733d75df1e0ba05550d8319df89",
+      "metadata": {
+        "title": "M/S SHIKHAR CHEMICALS versus THE STATE OF UTTAR PRADESH & ANR.",
+        "petitioner": "M/S SHIKHAR CHEMICALS",
+        "respondent": "THE STATE OF UTTAR PRADESH & ANR.",
+        "citation": "[2025] 9 S.C.R. 108",
+        "neutral_citation": "2025 INSC 945",
+        "case_no": "SPECIAL LEAVE PETITION (CRIMINAL) No. 11445/2025",
+        "cnr": "ESCR010003622025",
+        "decision_date": "2025-08-08",
+        "bench": [
+          "J.B. PARDIWALA",
+          "R MAHADEVAN"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_9_1210_1228",
+      "key": "data/pdf/year=2025/english/2025_9_1210_1228_EN.pdf",
+      "size": 179406,
+      "sha256": "86f8c238e609606fb05b007c0c7225b1ce5f296534ab59c62bd6427936ffacad",
+      "s3_etag": "f37f87baea2932cffdb26d2be8211755",
+      "metadata": {
+        "title": "KAVERI PLASTICS versus MAHDOOM BAWA BAHRUDEEN NOORUL",
+        "petitioner": "KAVERI PLASTICS",
+        "respondent": "MAHDOOM BAWA BAHRUDEEN NOORUL",
+        "citation": "[2025] 9 S.C.R. 1210",
+        "neutral_citation": "2025 INSC 1133",
+        "case_no": "CRIMINAL APPEAL No. 4142/2025",
+        "cnr": "ESCR010008812025",
+        "decision_date": "2025-09-19",
+        "bench": [
+          "BHUSHAN RAMKRISHNA GAVAI"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_9_1490_1514",
+      "key": "data/pdf/year=2025/english/2025_9_1490_1514_EN.pdf",
+      "size": 198008,
+      "sha256": "f82e64ca5af579e1b1508effa452fa200d5802477aac6382d39a3954eb744c96",
+      "s3_etag": "a03adf79d62510ce38b693a13da91e64",
+      "metadata": {
+        "title": "THE CENTRAL BUREAU OF INVESTIGATION versus MIR USMAN @ ARA @ MIR USMAN ALI",
+        "petitioner": "THE CENTRAL BUREAU OF INVESTIGATION",
+        "respondent": "MIR USMAN @ ARA @ MIR USMAN ALI",
+        "citation": "[2025] 9 S.C.R. 1490",
+        "neutral_citation": "2025 INSC 1155",
+        "case_no": "SPECIAL LEAVE PETITION (CRIMINAL) No. 969/2025",
+        "cnr": "ESCR010008932025",
+        "decision_date": "2025-09-22",
+        "bench": [
+          "J.B. PARDIWALA",
+          "K.V. VISWANATHAN"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_9_1515_1538",
+      "key": "data/pdf/year=2025/english/2025_9_1515_1538_EN.pdf",
+      "size": 225042,
+      "sha256": "f36178118ead4eef4ea4fa9a5f0eaa1f50e6ebe42a97da327e87f376345816f5",
+      "s3_etag": "da2f52888e1392242e90e7d196980556",
+      "metadata": {
+        "title": "SANJABIJ TARI versus KISHORE S. BORCAR & ANR.",
+        "petitioner": "SANJABIJ TARI",
+        "respondent": "KISHORE S. BORCAR & ANR.",
+        "citation": "[2025] 9 S.C.R. 1515",
+        "neutral_citation": "2025 INSC 1158",
+        "case_no": "CRIMINAL APPEAL No. 1755/2010",
+        "cnr": "ESCR010008942025",
+        "decision_date": "2025-09-25",
+        "bench": [
+          "MANMOHAN"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_9_194_257",
+      "key": "data/pdf/year=2025/english/2025_9_194_257_EN.pdf",
+      "size": 438693,
+      "sha256": "d61470a62a47223781fd6b7cc8f8b83bac95635394e43d1091db9127ebb794d4",
+      "s3_etag": "77823ac5ff3dc52ce778e5458ad04376",
+      "metadata": {
+        "title": "STATE OF KARNATAKA versus SRI DARSHAN ETC.",
+        "petitioner": "STATE OF KARNATAKA",
+        "respondent": "SRI DARSHAN ETC.",
+        "citation": "[2025] 9 S.C.R. 194",
+        "neutral_citation": "2025 INSC 979",
+        "case_no": "CRIMINAL APPEAL No. 3528/2025",
+        "cnr": "ESCR010003702025",
+        "decision_date": "2025-08-14",
+        "bench": [
+          "J.B. PARDIWALA"
+        ],
+        "disposal_nature": "Appeal(s) allowed",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_9_258_282",
+      "key": "data/pdf/year=2025/english/2025_9_258_282_EN.pdf",
+      "size": 199003,
+      "sha256": "c602979c8c7d3002f7e35c0917a23f22199aa45efd69e371ec44041e3a985e8c",
+      "s3_etag": "884c442f87fe1ee5b0adb0038a0a0921",
+      "metadata": {
+        "title": "SUSHIL KUMAR TIWARI versus HARE RAM SAH & ORS.",
+        "petitioner": "SUSHIL KUMAR TIWARI",
+        "respondent": "HARE RAM SAH & ORS.",
+        "citation": "[2025] 9 S.C.R. 258",
+        "neutral_citation": "2025 INSC 1061",
+        "case_no": "CRIMINAL APPEAL No. 3813/2025",
+        "cnr": "ESCR010003712025",
+        "decision_date": "2025-09-01",
+        "bench": [
+          "SANJAY KUMAR"
+        ],
+        "disposal_nature": "Disposed off",
+        "court": "Supreme Court of India"
+      }
+    },
+    {
+      "id": "2025_9_744_763",
+      "key": "data/pdf/year=2025/english/2025_9_744_763_EN.pdf",
+      "size": 175385,
+      "sha256": "e56980c955308bd8fdd682ba2bf4f1d95da44820d30319a55f40c713aca9d2d7",
+      "s3_etag": "7aad4cf0e6ba8cabeef71d44db7ecbb4",
+      "metadata": {
+        "title": "RAJAN  versus THE STATE OF HARYANA",
+        "petitioner": "RAJAN",
+        "respondent": "THE STATE OF HARYANA",
+        "citation": "[2025] 9 S.C.R. 744",
+        "neutral_citation": "2025 INSC 1081",
+        "case_no": "CRIMINAL APPEAL No. 3904/2025",
+        "cnr": "ESCR010008652025",
+        "decision_date": "2025-09-02",
+        "bench": [
+          "J.B. PARDIWALA",
+          "SANDEEP MEHTA"
+        ],
+        "disposal_nature": "Dismissed",
+        "court": "Supreme Court of India"
+      }
+    }
+  ]
+}
