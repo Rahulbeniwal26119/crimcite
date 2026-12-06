@@ -16,15 +16,17 @@ from collections.abc import Callable
 from functools import cache
 from itertools import batched
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import numpy as np
 import pyarrow as pa
 import pyarrow.parquet as pq
-import torch
 from qdrant_client import QdrantClient, models
-from sentence_transformers import SentenceTransformer
 
 import config
+
+if TYPE_CHECKING:  # importing these takes ~6 s, so load_model() imports them when needed
+    from sentence_transformers import SentenceTransformer
 from ingest.chunk import OUT_PATH as CHUNKS_PATH
 from ingest.chunk import TOKENIZER_NAME, TOKENIZER_REVISION
 from ingest.fetch import sha256_hex, write_atomic
@@ -49,9 +51,23 @@ Cache = dict[str, np.ndarray]  # text hash -> vector
 # ------------------------------------------------------------------ the model
 
 
+def pick_device(setting: str) -> str:
+    """The torch device for an EMBED_DEVICE setting: auto, cuda or cpu."""
+    import torch  # slow (~3 s), so only when the model is needed
+
+    if setting == "auto":
+        return "cuda" if torch.cuda.is_available() else "cpu"
+    if setting == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("EMBED_DEVICE is cuda, but PyTorch sees no GPU")
+    return setting
+
+
 @cache
-def load_model() -> SentenceTransformer:
-    device = "cuda" if torch.cuda.is_available() else "cpu"
+def load_model() -> "SentenceTransformer":
+    """The model, loaded once. The first call takes seconds: torch itself is imported here."""
+    from sentence_transformers import SentenceTransformer
+
+    device = pick_device(config.EMBED_DEVICE)
     model = SentenceTransformer(MODEL_NAME, revision=MODEL_REVISION, device=device)
     if device == "cuda":
         model.half()  # half the memory, practically the same vectors
