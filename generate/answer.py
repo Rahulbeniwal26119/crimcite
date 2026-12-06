@@ -60,7 +60,8 @@ court's judgment. Prefer the court's own words, and say when a point rests only 
 - Name the case each point comes from.
 - Start with a direct answer in a sentence or two, then the reasoning.
 - The answer is shown as plain text in a terminal: no Markdown, so no asterisks, hashes or \
-headings. Use short paragraphs, and number the points when there are several."""
+headings, and no HTML or XML tags such as <span>. Use short paragraphs, and number the points \
+when there are several."""
 
 
 # ------------------------------------------------------------------ sentences
