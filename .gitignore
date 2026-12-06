@@ -15,3 +15,7 @@ data/raw/
 # Qdrant database files
 qdrant_storage/
 data/chunks/
+data/embeddings/
+
+# Local settings, may hold secrets: see .env.example
+.env

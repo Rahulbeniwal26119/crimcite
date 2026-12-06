@@ -1,0 +1,276 @@
+"""Embed new chunks with BGE-M3, keep the vectors on disk, and load them into Qdrant.
+
+Only text that has never been embedded goes to the GPU; everything else comes from the
+vectors file. Run it after every ingest.chunk.
+
+Usage (from the repo root, with Qdrant running: docker compose up -d):
+    uv run python -m ingest.embed
+"""
+
+import argparse
+import json
+import sys
+import time
+import uuid
+from collections.abc import Callable
+from functools import cache
+from itertools import batched
+from pathlib import Path
+
+import numpy as np
+import pyarrow as pa
+import pyarrow.parquet as pq
+import torch
+from qdrant_client import QdrantClient, models
+from sentence_transformers import SentenceTransformer
+
+import config
+from ingest.chunk import OUT_PATH as CHUNKS_PATH
+from ingest.chunk import TOKENIZER_NAME, TOKENIZER_REVISION
+from ingest.fetch import sha256_hex, write_atomic
+
+# The chunker counted tokens with this exact model, so embed with it too.
+MODEL_NAME = TOKENIZER_NAME
+MODEL_REVISION = TOKENIZER_REVISION
+DIM = 1024
+
+VECTORS_PATH = CHUNKS_PATH.parent.parent / "embeddings" / "bge-m3.parquet"
+SAVE_EVERY = 2000  # texts; a crash loses at most this much GPU work (about 2 minutes)
+
+COLLECTION = "chunks_bge_m3"  # one collection per model, so models can be compared
+VECTOR_NAME = "dense"  # named, so a sparse vector can join it later for hybrid search
+POINT_NAMESPACE = uuid.uuid5(uuid.NAMESPACE_DNS, "crimcite.chunks")
+CHUNK_HASH = "chunk_sha256"  # payload field: fingerprint of everything stored for a chunk
+
+EmbedFn = Callable[[list[str]], np.ndarray]  # texts -> array of shape (len(texts), DIM)
+Cache = dict[str, np.ndarray]  # text hash -> vector
+
+
+# ------------------------------------------------------------------ the model
+
+
+@cache
+def load_model() -> SentenceTransformer:
+    device = "cuda" if torch.cuda.is_available() else "cpu"
+    model = SentenceTransformer(MODEL_NAME, revision=MODEL_REVISION, device=device)
+    if device == "cuda":
+        model.half()  # half the memory, practically the same vectors
+    return model
+
+
+def embed_texts(texts: list[str]) -> np.ndarray:
+    """One vector of length 1 per text, as float32."""
+    vectors = load_model().encode(
+        texts,
+        batch_size=config.EMBED_BATCH_SIZE,
+        normalize_embeddings=True,
+        show_progress_bar=len(texts) > config.EMBED_BATCH_SIZE,
+    )
+    return np.asarray(vectors, dtype=np.float32)
+
+
+def check_vectors(vectors: np.ndarray, n: int) -> np.ndarray:
+    """Fail loudly on anything odd: a wrong shape, or vectors not of length 1."""
+    if vectors.shape != (n, DIM):
+        raise ValueError(f"expected shape {(n, DIM)}, got {vectors.shape}")
+    if not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-2):
+        raise ValueError("vectors are not normalised to length 1")
+    return vectors
+
+
+# ------------------------------------------------------------------ vectors on disk
+
+
+def load_chunks(path: Path = CHUNKS_PATH) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def text_hash(chunk: dict) -> str:
+    """The cache key. Not the chunk id: ids are positions (doc:0001), so re-chunking can
+    move the same text to another id, or put new text behind an old one."""
+    return sha256_hex(chunk["text"].encode())
+
+
+def read_cache(path: Path) -> Cache:
+    """Vectors saved by earlier runs, by text hash. Empty if there is no file yet."""
+    if not path.exists():
+        return {}
+    table = pq.read_table(path, columns=["text_sha256", "vector"])
+    meta = table.schema.metadata or {}
+    made_by = (meta.get(b"model", b"").decode(), meta.get(b"revision", b"").decode())
+    if made_by != (MODEL_NAME, MODEL_REVISION):
+        raise ValueError(
+            f"{path} was made with {made_by}, not ({MODEL_NAME}, {MODEL_REVISION}): "
+            "move it away to embed everything with the new model"
+        )
+    vectors = table["vector"].combine_chunks().flatten().to_numpy().reshape(-1, DIM)
+    return dict(zip(table["text_sha256"].to_pylist(), vectors, strict=True))
+
+
+def write_cache(path: Path, cache: Cache) -> None:
+    """Save every vector with its text hash, plus which model made them."""
+    hashes = list(cache)
+    vectors = np.stack([cache[h] for h in hashes]) if hashes else np.empty((0, DIM), np.float32)
+    table = pa.table(
+        {
+            "text_sha256": hashes,
+            "vector": pa.FixedSizeListArray.from_arrays(pa.array(vectors.reshape(-1)), DIM),
+        }
+    ).replace_schema_metadata({"model": MODEL_NAME, "revision": MODEL_REVISION})
+    sink = pa.BufferOutputStream()
+    pq.write_table(table, sink)
+    write_atomic(path, sink.getvalue().to_pybytes())
+
+
+def missing_texts(chunks: list[dict], cache: Cache) -> dict[str, str]:
+    """Texts never embedded before, by hash. Identical texts are embedded once."""
+    missing: dict[str, str] = {}
+    for chunk in chunks:
+        key = text_hash(chunk)
+        if key not in cache:
+            missing.setdefault(key, chunk["text"])
+    return missing
+
+
+def embed_missing(
+    missing: dict[str, str],
+    cache: Cache,
+    path: Path,
+    embed: EmbedFn = embed_texts,
+    every: int = SAVE_EVERY,
+) -> None:
+    """Add vectors for the missing texts to the cache, saving the file after each slice.
+
+    After a crash, the next run finds the saved vectors and carries on from there.
+    """
+    done = 0
+    for piece in batched(missing.items(), every, strict=False):  # the last slice may be short
+        keys, texts = zip(*piece, strict=True)
+        vectors = check_vectors(embed(list(texts)), len(texts))
+        cache.update(zip(keys, vectors, strict=True))
+        write_cache(path, cache)
+        done += len(texts)
+        print(f"  {done}/{len(missing)} embedded and saved")
+
+
+def prune(cache: Cache, chunks: list[dict]) -> Cache:
+    """Only the vectors the current chunks use, so the file doesn't grow forever."""
+    wanted = {text_hash(chunk) for chunk in chunks}
+    return {key: vector for key, vector in cache.items() if key in wanted}
+
+
+# ------------------------------------------------------------------ qdrant
+
+
+def connect() -> QdrantClient:
+    """A client for the Qdrant that config points at (QDRANT_URL, QDRANT_API_KEY)."""
+    return QdrantClient(url=config.QDRANT_URL, api_key=config.QDRANT_API_KEY)
+
+
+def point_id(chunk_id: str) -> str:
+    """Qdrant ids must be integers or UUIDs. The same chunk id always gives the same UUID."""
+    return str(uuid.uuid5(POINT_NAMESPACE, chunk_id))
+
+
+def chunk_hash(chunk: dict) -> str:
+    """Fingerprint of the whole chunk, so a corrected title is noticed, not only new text."""
+    return sha256_hex(json.dumps(chunk, sort_keys=True, ensure_ascii=False).encode())
+
+
+def stored_hashes(client: QdrantClient) -> dict[str, str]:
+    """Chunk id -> fingerprint of every point in Qdrant, reading only those two fields."""
+    stored: dict[str, str] = {}
+    offset = None
+    while True:
+        points, offset = client.scroll(
+            COLLECTION,
+            limit=1000,
+            offset=offset,
+            with_payload=["id", CHUNK_HASH],
+            with_vectors=False,
+        )
+        for point in points:
+            stored[point.payload["id"]] = point.payload.get(CHUNK_HASH, "")
+        if offset is None:
+            return stored
+
+
+def sync_qdrant(
+    client: QdrantClient, chunks: list[dict], cache: Cache, rebuild: bool = False
+) -> tuple[int, int]:
+    """Make the collection match the chunks; returns (upserted, deleted).
+
+    New or changed chunks are upserted, chunks that no longer exist are deleted, and the
+    rest is left alone, so search keeps working throughout.
+    """
+    if rebuild and client.collection_exists(COLLECTION):
+        client.delete_collection(COLLECTION)
+    if not client.collection_exists(COLLECTION):
+        client.create_collection(
+            COLLECTION,
+            vectors_config={
+                VECTOR_NAME: models.VectorParams(size=DIM, distance=models.Distance.COSINE)
+            },
+        )
+
+    stored = stored_hashes(client)
+    fingerprints = {chunk["id"]: chunk_hash(chunk) for chunk in chunks}
+    changed = [chunk for chunk in chunks if stored.get(chunk["id"]) != fingerprints[chunk["id"]]]
+    removed = [chunk_id for chunk_id in stored if chunk_id not in fingerprints]
+
+    if changed:
+        points = (
+            models.PointStruct(
+                id=point_id(chunk["id"]),
+                vector={VECTOR_NAME: cache[text_hash(chunk)].tolist()},
+                # everything needed to show and cite the passage, plus its fingerprint
+                payload={**chunk, CHUNK_HASH: fingerprints[chunk["id"]]},
+            )
+            for chunk in changed
+        )
+        client.upload_points(COLLECTION, points, batch_size=256, wait=True)
+    if removed:
+        ids = [point_id(chunk_id) for chunk_id in removed]
+        client.delete(COLLECTION, points_selector=models.PointIdsList(points=ids), wait=True)
+
+    count = client.count(COLLECTION, exact=True).count
+    if count != len(chunks):
+        raise ValueError(f"Qdrant has {count} points, expected {len(chunks)}")
+    return len(changed), len(removed)
+
+
+# ------------------------------------------------------------------ cli
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description="Embed new chunks and sync Qdrant with them.")
+    p.add_argument("--chunks", type=Path, default=CHUNKS_PATH)
+    p.add_argument("--vectors", type=Path, default=VECTORS_PATH)
+    p.add_argument(
+        "--rebuild", action="store_true", help="recreate the collection, e.g. after changing it"
+    )
+    args = p.parse_args(argv)
+
+    chunks = load_chunks(args.chunks)
+    cache = read_cache(args.vectors)
+    missing = missing_texts(chunks, cache)
+    if missing:
+        print(f"{len(missing)} new texts to embed, {len(cache)} vectors already saved")
+        start = time.perf_counter()
+        embed_missing(missing, cache, args.vectors)
+        print(f"embedded in {time.perf_counter() - start:.0f} s")
+    else:
+        print(f"nothing new to embed: all {len(chunks)} chunks have saved vectors")
+
+    used = prune(cache, chunks)
+    if len(used) < len(cache):
+        write_cache(args.vectors, used)
+        print(f"{len(cache) - len(used)} vectors no chunk uses any more were dropped")
+
+    upserted, deleted = sync_qdrant(connect(), chunks, used, rebuild=args.rebuild)
+    print(f"Qdrant {COLLECTION!r}: {upserted} upserted, {deleted} deleted, {len(chunks)} points")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

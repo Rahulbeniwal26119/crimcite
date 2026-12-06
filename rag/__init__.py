@@ -1,1 +1,1 @@
-"""Query side: retrieve from Qdrant, answer with Claude using citations."""
+"""Answer questions with Claude, citing the passages that retrieve finds."""
