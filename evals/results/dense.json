@@ -1,0 +1,299 @@
+{
+ "name": "dense",
+ "run_at": "2026-12-12T13:44:59+00:00",
+ "n": 40,
+ "summary": {
+  "gold": {
+   "hit@5": 35,
+   "hit@50": 40,
+   "mrr": 0.8884
+  },
+  "evidence": {
+   "hit@5": 26,
+   "hit@50": 39,
+   "mrr": 0.4664
+  }
+ },
+ "questions": [
+  {
+   "id": "q001",
+   "kind": "legal_rule",
+   "question": "My brother was arrested for an ordinary IPC offence and the police never gave him anything in writing saying why. Is that allowed?",
+   "gold": 1,
+   "evidence": null
+  },
+  {
+   "id": "q002",
+   "kind": "legal_rule",
+   "question": "If a man is attacked and dies nine months later in hospital from pneumonia and other complications, can the attacker still be convicted of murder, or only of attempt to murder?",
+   "gold": 1,
+   "evidence": 18
+  },
+  {
+   "id": "q003",
+   "kind": "legal_rule",
+   "question": "A man slapped and abused a guy, who lost his temper, hit him with a brick and killed him. Does losing control because of provocation make it a lesser offence than murder?",
+   "gold": 1,
+   "evidence": 3
+  },
+  {
+   "id": "q004",
+   "kind": "legal_rule",
+   "question": "Can someone be convicted on the word of just one eyewitness?",
+   "gold": 6,
+   "evidence": 44
+  },
+  {
+   "id": "q005",
+   "kind": "legal_rule",
+   "question": "The cheque was for 1 crore but our legal notice after it bounced asked for 2 crore by mistake. Does that typo kill the cheque bounce case?",
+   "gold": 1,
+   "evidence": 8
+  },
+  {
+   "id": "q006",
+   "kind": "legal_rule",
+   "question": "A woman was in a consensual relationship with a man for 16 years and filed a rape case when he married someone else, saying he had promised to marry her. Can that case go ahead?",
+   "gold": 1,
+   "evidence": 2
+  },
+  {
+   "id": "q007",
+   "kind": "legal_rule",
+   "question": "My manager scolded me in filthy language while firing me. Can I file a criminal case for insulting my modesty as a woman?",
+   "gold": 1,
+   "evidence": 3
+  },
+  {
+   "id": "q008",
+   "kind": "legal_rule",
+   "question": "In a murder trial the eyewitnesses couldn't point out the accused in the courtroom. Can the accused still be convicted on their evidence?",
+   "gold": 1,
+   "evidence": 2
+  },
+  {
+   "id": "q009",
+   "kind": "legal_rule",
+   "question": "The POCSO punishment was made harsher in August 2019. Can the harsher punishment be given for an offence committed in May 2019?",
+   "gold": 1,
+   "evidence": 3
+  },
+  {
+   "id": "q010",
+   "kind": "legal_rule",
+   "question": "If the same act is an offence under both the IPC and POCSO, which law decides the punishment?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q011",
+   "kind": "legal_rule",
+   "question": "I was acquitted of the murder and theft, but convicted for having stolen property because the police found cash on me that I couldn't explain. Is that right?",
+   "gold": 1,
+   "evidence": 11
+  },
+  {
+   "id": "q012",
+   "kind": "legal_rule",
+   "question": "Do the police have to hold a preliminary inquiry before registering a disproportionate assets case against a government officer?",
+   "gold": 1,
+   "evidence": 2
+  },
+  {
+   "id": "q013",
+   "kind": "legal_rule",
+   "question": "Can a company's director be prosecuted just because he is on the board when the company breaks the law?",
+   "gold": 1,
+   "evidence": 2
+  },
+  {
+   "id": "q014",
+   "kind": "legal_rule",
+   "question": "We had a fight with our neighbours and the FIR includes Section 307, attempt to murder. We've now settled. Can the High Court quash the case, or does 307 rule that out?",
+   "gold": 1,
+   "evidence": 2
+  },
+  {
+   "id": "q015",
+   "kind": "legal_rule",
+   "question": "My relative was convicted for carrying ganja, but the police didn't follow the Section 52A NDPS procedure for taking samples properly. Will the conviction be set aside?",
+   "gold": 1,
+   "evidence": 4
+  },
+  {
+   "id": "q016",
+   "kind": "legal_rule",
+   "question": "My cousin's Muslim marriage ended in divorce. Can she get back the money and gold her father gave at the wedding?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q017",
+   "kind": "procedure",
+   "question": "I appealed against my conviction. Can the High Court increase my sentence while hearing my own appeal?",
+   "gold": 1,
+   "evidence": 8
+  },
+  {
+   "id": "q018",
+   "kind": "procedure",
+   "question": "The police haven't filed the chargesheet in 60 days. The offence carries up to 14 years but has no minimum sentence. Is the deadline for default bail 60 days or 90?",
+   "gold": 1,
+   "evidence": 3
+  },
+  {
+   "id": "q019",
+   "kind": "procedure",
+   "question": "Can the police send me a notice to appear under Section 35 BNSS (the old 41A notice) on WhatsApp?",
+   "gold": 1,
+   "evidence": 3
+  },
+  {
+   "id": "q020",
+   "kind": "procedure",
+   "question": "For the three-year time limit in a 498A case, what counts: the date the complaint was filed or the date the magistrate took cognizance?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q021",
+   "kind": "procedure",
+   "question": "A Section 156(3) complaint was filed against us in 2010 without a sworn affidavit. Doesn't the Priyanka Srivastava judgment make it invalid?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q022",
+   "kind": "procedure",
+   "question": "In a rape trial the victim's examination-in-chief was recorded and then her cross-examination was put off by four months. Is that allowed?",
+   "gold": 1,
+   "evidence": 2
+  },
+  {
+   "id": "q023",
+   "kind": "procedure",
+   "question": "Someone is facing 64 FIRs in 10 states over the same investment scheme. Can they all be clubbed into one case?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q024",
+   "kind": "procedure",
+   "question": "My father appealed against the acquittal of the men accused in our family's case, but he died while the appeal was pending. Can I carry on with it?",
+   "gold": 1,
+   "evidence": 8
+  },
+  {
+   "id": "q025",
+   "kind": "procedure",
+   "question": "The High Court heard my appeal and reserved judgment over a year ago, but still hasn't delivered it. What can I do?",
+   "gold": 1,
+   "evidence": 2
+  },
+  {
+   "id": "q026",
+   "kind": "case_outcome",
+   "question": "There was a Delhi case where a father was convicted of shooting his son but claimed the boy killed himself. Did the Supreme Court believe the suicide story?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q027",
+   "kind": "case_outcome",
+   "question": "A woman in a village killed her two young daughters and said some invisible power made her do it. Was she let off on grounds of insanity?",
+   "gold": 1,
+   "evidence": 5
+  },
+  {
+   "id": "q028",
+   "kind": "case_outcome",
+   "question": "Did the Supreme Court cancel the bail the Allahabad High Court gave to people accused of child trafficking?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q029",
+   "kind": "case_outcome",
+   "question": "A young wife died at her in-laws' house within two years of marriage after dowry harassment, and the High Court gave her in-laws bail. Can that bail be cancelled?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q030",
+   "kind": "case_name",
+   "question": "What did the Supreme Court decide in Sanjay Dutt v. State of Haryana in 2025?",
+   "gold": 33,
+   "evidence": 33
+  },
+  {
+   "id": "q031",
+   "kind": "case_name",
+   "question": "Was Surendra Koli of the Nithari case finally acquitted by the Supreme Court?",
+   "gold": 1,
+   "evidence": 32
+  },
+  {
+   "id": "q032",
+   "kind": "case_name",
+   "question": "Why did the Supreme Court cancel the bail of Kannada actor Darshan in the murder case?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q033",
+   "kind": "case_name",
+   "question": "What happened in Vihaan Kumar v. State of Haryana?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q034",
+   "kind": "citation",
+   "question": "What was decided in [2025] 4 S.C.R. 1914?",
+   "gold": 8,
+   "evidence": 8
+  },
+  {
+   "id": "q035",
+   "kind": "citation",
+   "question": "What is 2025 INSC 141 about?",
+   "gold": 11,
+   "evidence": 11
+  },
+  {
+   "id": "q036",
+   "kind": "citation",
+   "question": "Can you summarise the judgment at [2025] 2 SCR 1534?",
+   "gold": 8,
+   "evidence": 8
+  },
+  {
+   "id": "q037",
+   "kind": "hindi",
+   "question": "मेरी बहन ने पहले पति से कोर्ट से तलाक नहीं लिया था, सिर्फ़ अलग होने का एक समझौता (MoU) लिखा था। फिर उसने दूसरी शादी की और अब दूसरा पति उसे खर्चा नहीं देता। क्या वह धारा 125 के तहत दूसरे पति से गुज़ारा भत्ता माँग सकती है?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q038",
+   "kind": "hindi",
+   "question": "हत्या में इस्तेमाल हुई बंदूक पुलिस को कभी मिली ही नहीं। क्या सिर्फ़ दो चश्मदीद गवाहों की गवाही पर उम्रक़ैद की सज़ा टिक सकती है?",
+   "gold": 1,
+   "evidence": 1
+  },
+  {
+   "id": "q039",
+   "kind": "hindi",
+   "question": "चेक बाउंस होने पर कितनी सज़ा हो सकती है?",
+   "gold": 1,
+   "evidence": 18
+  },
+  {
+   "id": "q040",
+   "kind": "hindi",
+   "question": "मेरे चाचा हत्या के केस में बरी हो गए थे, लेकिन शिकायत करने वाले की रिवीज़न अर्ज़ी पर हाई कोर्ट ने उन्हें दोषी ठहरा दिया। क्या हाई कोर्ट ऐसा कर सकता है?",
+   "gold": 1,
+   "evidence": 27
+  }
+ ]
+}
