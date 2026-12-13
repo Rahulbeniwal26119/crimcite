@@ -1,0 +1,16 @@
+Copyright (c) 2026 Rahul Beniwal. All rights reserved.
+
+This repository is published so that its source can be read. It is not open source.
+
+No licence is granted to use, copy, modify, merge, publish, distribute, sublicense, sell
+or run this software or any part of it, or to use it to build another product or
+service, without the prior written permission of the copyright holder. Viewing the
+source, and forking it on GitHub as the GitHub Terms of Service allow, grant no other
+rights.
+
+To ask for permission, open an issue on the repository.
+
+The judgments this software processes are not part of this repository. They come from
+the AWS Open Data "Indian Supreme Court Judgments" dataset, maintained by Dattam Labs and
+licensed under CC-BY-4.0; excerpts of them in this repository remain under that licence.
+Third-party dependencies are under their own licences.
