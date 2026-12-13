@@ -310,6 +310,8 @@ def generate(
     hits: list[Hit],
     on_text: Show = ignore,
     on_status: Show = ignore,
+    *,
+    model: str = MODEL,
 ) -> Answer:
     """Claude's cited answer from these passages, streamed to on_text as it is written.
 
@@ -328,14 +330,14 @@ def generate(
         on_text(text)
 
     try:
-        response = stream_reply(claude, MODEL, body, show, on_status)
+        response = stream_reply(claude, model, body, show, on_status)
     except anthropic.APIError as error:
         if not unavailable(error):
             raise  # a bad request or a wrong key: another model would fail the same way
         if first_words:  # starting again would show the reader the answer twice
             reason = f"Claude stopped part way ({type(error).__name__})"
             raise AnswerUnavailable(reason, hits, partial=True) from error
-        log.warning("%s failed (%s), trying %s", MODEL, type(error).__name__, BACKUP_MODEL)
+        log.warning("%s failed (%s), trying %s", model, type(error).__name__, BACKUP_MODEL)
         try:
             response = stream_reply(claude, BACKUP_MODEL, body, show, on_status)
         except anthropic.APIError as backup_error:
