@@ -4,8 +4,8 @@
     uv run --env-file .env python -m evals.run_eval --resume
     uv run python -m evals.run_eval --retrieval-only
     uv run --env-file .env python -m evals.run_eval --answer-provider openai \
-        --answer-model gpt-6-luna --reuse-from evals/results/baseline.json \
-        --output evals/results/gpt6_luna_haiku.json
+        --answer-model gpt-6-luna --reuse-from evals/results/gpt6_luna.json \
+        --output evals/results/gpt6_luna_haiku.json   # Luna's answers, rejudged by Haiku
 
 Defaults to production dense search, Sonnet answers and Haiku 5.5 judging. The generator
 sees 5 passages and recall scores the top 10. Answer and judge providers/models can be
@@ -99,7 +99,10 @@ def fingerprint(value: object) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def settings(corpus: bytes, options: ModelOptions = ModelOptions()) -> dict:
+DEFAULT_OPTIONS = ModelOptions()
+
+
+def settings(corpus: bytes, options: ModelOptions = DEFAULT_OPTIONS) -> dict:
     """Enough provenance to prevent mixing a resumed run with a different experiment."""
     result = {
         "search": "dense",

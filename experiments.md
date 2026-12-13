@@ -32,7 +32,9 @@ Questions, gold labels, retrieval settings, and prompts were kept fixed.
 
 - Run: [baseline_2026-12-13.json](evals/results/baseline_2026-12-13.json).
 - Cost report: [baseline_2026-12-13_cost.json](evals/results/baseline_2026-12-13_cost.json).
-- Prior completed run: [gpt6_luna.json](evals/results/gpt6_luna.json).
+- Prior completed run: [gpt6_luna.json](evals/results/gpt6_luna.json). Its `reused_from`
+  names `gpt6_luna_haiku.json`, a checkpoint that held the same retrieval and answers but
+  no verdicts; it was deleted, since `gpt6_luna.json` contains everything it had.
 - Start/end: 2026-12-13T10:01:28+00:00 to 2026-12-13T10:07:36+00:00 (UTC; 15:31:28–15:37:36 IST).
 - Corpus SHA-256: `2489f8a53e9894014c839c2e9d3911ccdcd93ca23d03004ecc128a599a59a583`.
 - Question fingerprint: `01ac0d1f7527f3c3db42d1778106b77fa688072639d21de4b72741720192a50e`.
