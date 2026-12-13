@@ -68,7 +68,7 @@ The baseline of 2026-12-13, with GPT-6 Luna writing and grading, is in
 
 In 7 of the 8 wrongly declined questions, the passage holding the answer never reached
 the model: search missed the judgment, or found it but not the paragraph with the ruling.
-Search is the next thing to improve; the plans are in [planning/evals.md](planning/evals.md).
+Search is the next thing to improve: hybrid keyword and semantic search, then a reranker.
 
 ## Development
 

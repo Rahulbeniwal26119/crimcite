@@ -19,3 +19,6 @@ data/embeddings/
 
 # Local settings, may hold secrets: see .env.example
 .env
+
+# Private notes: plans, costs and strategy. Kept on disk, never committed.
+planning/
