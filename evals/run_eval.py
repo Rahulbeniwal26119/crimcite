@@ -239,6 +239,7 @@ def answer_record(answer: Answer) -> dict:
         "complete": answer.complete,
         "input_tokens": answer.input_tokens,
         "output_tokens": answer.output_tokens,
+        "token_usage": answer.token_usage,
         "seconds": answer.seconds,
         "first_words": answer.first_words,
     }

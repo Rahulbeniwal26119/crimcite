@@ -194,4 +194,5 @@ def generate_openai(
         input_tokens=response.usage.prompt_tokens,
         output_tokens=response.usage.completion_tokens,
         seconds=seconds,
+        token_usage=response.usage.model_dump(mode="json", exclude_none=True),
     )

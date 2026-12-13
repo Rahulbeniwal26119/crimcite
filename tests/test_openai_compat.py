@@ -33,7 +33,12 @@ def completion(data, *, model="test-model", finish_reason="stop", refusal=None, 
                 },
             }
         ],
-        "usage": {"prompt_tokens": 100, "completion_tokens": 20, "total_tokens": 120}
+        "usage": {
+            "prompt_tokens": 100,
+            "completion_tokens": 20,
+            "total_tokens": 120,
+            "prompt_tokens_details": {"cached_tokens": 64},
+        }
         if usage
         else None,
     }
@@ -95,6 +100,7 @@ def test_openai_generation_preserves_local_quotes_and_supports_output_modes(mode
     assert result.sources == [1]
     assert result.model == "test-model"
     assert (result.input_tokens, result.output_tokens) == (100, 20)
+    assert result.token_usage["prompt_tokens_details"]["cached_tokens"] == 64
     assert result.complete
     call = calls[0]
     assert call["model"] == "test-model"
@@ -171,6 +177,7 @@ def test_openai_judge_uses_the_same_rubric_and_question_specific_schema(is_answe
         )
     assert result.grade.abstained
     assert result.grade.correct == verdict["correct"]
+    assert result.token_usage["prompt_tokens_details"]["cached_tokens"] == 64
     call = calls[0]
     schema = call["response_format"]["json_schema"]
     assert schema["strict"] is True

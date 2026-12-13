@@ -194,6 +194,7 @@ class Answer:
     output_tokens: int
     seconds: float  # from asking to the last word
     first_words: float | None = None  # from asking to the first word: how long it felt stuck
+    token_usage: dict | None = None  # original API usage, including cache details when reported
 
     @property
     def text(self) -> str:

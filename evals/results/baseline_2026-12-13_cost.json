@@ -1,0 +1,39 @@
+{
+  "model": "gpt-6-luna",
+  "currency": "USD",
+  "pricing_checked": "2026-12-13",
+  "price_source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "cache_source": "https://developers.openai.com/api/docs/guides/prompt-caching",
+  "usd_per_million_tokens": {
+    "uncached_input": "0.10",
+    "cache_read": "0.01",
+    "cache_write": "0.125",
+    "output": "0.50"
+  },
+  "run_complete": true,
+  "stages": {
+    "answer": {
+      "calls": 50,
+      "tokens": {
+        "uncached_input": 150,
+        "cache_read": 0,
+        "cache_write": 301714,
+        "output": 30686
+      },
+      "estimated_usd": 0.05307225
+    },
+    "judgment": {
+      "calls": 50,
+      "tokens": {
+        "uncached_input": 39231,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 9317
+      },
+      "estimated_usd": 0.0085816
+    }
+  },
+  "estimated_total_usd": 0.06165385,
+  "run_path": "evals/results/baseline_2026-12-13.json",
+  "run_sha256": "175871a6e877925f681f4f276baf90a44503aae8713b5bedec9ba51000f89317"
+}

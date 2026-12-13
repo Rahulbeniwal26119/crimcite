@@ -72,7 +72,10 @@ def test_full_50_question_orchestration_uses_top_five_and_saves_all_stages(tmp_p
     def generate(question, passages):
         calls.append(("generate", len(passages)))
         assert passages == hits[:ANSWER_K]
-        return fake_answer(question, passages)
+        return replace(
+            fake_answer(question, passages),
+            token_usage={"prompt_tokens_details": {"cached_tokens": 64}},
+        )
 
     def judge(question, text):
         calls.append(("judge", question.id))
@@ -86,6 +89,9 @@ def test_full_50_question_orchestration_uses_top_five_and_saves_all_stages(tmp_p
     assert saved["complete"] is True
     assert saved["completed_at"] is not None
     assert saved["summary"]["generated"] == saved["summary"]["judged"] == 50
+    assert saved["questions"][0]["answer"]["token_usage"] == {
+        "prompt_tokens_details": {"cached_tokens": 64}
+    }
     assert saved["summary"]["answer_correctness"] == {"passed": 40, "total": 40, "rate": 1}
     assert saved["summary"]["correct_abstention"] == {"passed": 10, "total": 10, "rate": 1}
     assert sum(c == ("search", RETRIEVAL_K) for c in calls) == 50

@@ -105,6 +105,7 @@ class Judgment:
     input_tokens: int
     output_tokens: int
     seconds: float
+    token_usage: dict | None = None
 
 
 def judge_data(question: EvalQuestion, answer: str) -> dict:
@@ -176,6 +177,7 @@ def judge_answer_openai(
         input_tokens=response.usage.prompt_tokens,
         output_tokens=response.usage.completion_tokens,
         seconds=seconds,
+        token_usage=response.usage.model_dump(mode="json", exclude_none=True),
     )
 
 
