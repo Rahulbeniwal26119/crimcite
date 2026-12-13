@@ -57,7 +57,9 @@ MANIFEST_VERSION = 1
 # Judgment ids look like 2025_1_81_92 (year_volume_startpage_endpage). Ids come from a
 # remote listing, so they are validated before being used in any local file path.
 ID_RE = re.compile(r"^\d{4}_\d+_\d+_\d+$")
-PDF_KEY_RE = re.compile(r"^data/pdf/year=(?P<year>\d{4})/english/(?P<id>\d{4}_\d+_\d+_\d+)_EN\.pdf$")
+PDF_KEY_RE = re.compile(
+    r"^data/pdf/year=(?P<year>\d{4})/english/(?P<id>\d{4}_\d+_\d+_\d+)_EN\.pdf$"
+)
 S3_NS = {"s3": "http://s3.amazonaws.com/doc/2006-03-01/"}
 RETRY_STATUSES = {429, 500, 502, 503, 504}
 MAX_ATTEMPTS = 5
@@ -377,7 +379,8 @@ def fetch(client: httpx.Client, manifest: dict[str, Any], out_dir: Path, workers
                 return doc["id"], f"error: {exc}"
             digest = sha256_hex(data)
             if digest != doc["sha256"]:
-                return doc["id"], f"sha256 mismatch: upstream {digest[:12]}, pinned {doc['sha256'][:12]}"
+                pinned = doc["sha256"]
+                return doc["id"], f"sha256 mismatch: upstream {digest[:12]}, pinned {pinned[:12]}"
             write_atomic(pdf_path, data)
             status = "downloaded"
         write_atomic(out_dir / f"{doc['id']}.json", dump_json(sidecar(doc, manifest)))
@@ -427,7 +430,9 @@ def verify(manifest: dict[str, Any], out_dir: Path) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     p.add_argument("--manifest", type=Path, default=MANIFEST_PATH)
     p.add_argument("--out", type=Path, default=DEFAULT_OUT_DIR, help="download directory")
     p.add_argument("--workers", type=int, default=8)
