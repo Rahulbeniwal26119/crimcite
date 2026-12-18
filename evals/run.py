@@ -29,6 +29,7 @@ from qdrant_client.http.exceptions import ResponseHandlingException
 
 import config
 from evals.check import normalise
+from evals.metrics import first_gold_rank, mrr
 from evals.schema import QUESTIONS_PATH, EvalQuestion, QuestionFileError, load_questions
 from ingest.embed import COLLECTION, connect, load_model
 from retrieve.search import Hit, search
@@ -46,15 +47,8 @@ SearchFn = Callable[[str, int], list[Hit]]  # (question, k) -> hits, best first
 
 
 def gold_rank(hits: Sequence[Hit], gold_doc_ids: Sequence[str]) -> Rank:
-    """Rank of the first hit from a gold judgment.
-
-    Counted over chunks, not distinct judgments: Claude sees the top chunks, so a wrong
-    judgment filling ranks 1-3 really does push the gold one down to 4.
-    """
-    for rank, hit in enumerate(hits, 1):
-        if hit.chunk.doc_id in gold_doc_ids:
-            return rank
-    return None
+    """Rank of the first hit from a gold judgment, counted over chunks."""
+    return first_gold_rank([hit.chunk.doc_id for hit in hits], gold_doc_ids)
 
 
 def evidence_rank(hits: Sequence[Hit], evidence: str) -> Rank:
@@ -97,13 +91,6 @@ def rank_all(questions: Sequence[EvalQuestion], search_fn: SearchFn) -> list[Res
 def hits_within(ranks: Sequence[Rank], k: int) -> int:
     """How many questions found it in the top k."""
     return sum(rank is not None and rank <= k for rank in ranks)
-
-
-def mrr(ranks: Sequence[Rank]) -> float:
-    """Mean reciprocal rank: 1 for rank 1, 0.5 for rank 2, ... and 0 when not found."""
-    if not ranks:
-        raise ValueError("no ranks to average")
-    return sum(1 / rank for rank in ranks if rank is not None) / len(ranks)
 
 
 def show_rank(rank: Rank) -> str:

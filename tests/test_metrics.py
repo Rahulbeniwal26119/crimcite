@@ -1,4 +1,5 @@
 import json
+from math import log2
 from types import SimpleNamespace
 
 import anthropic
@@ -6,9 +7,18 @@ import httpx2
 import pytest
 from pydantic import ValidationError
 
-from evals.metrics import JUDGE_MODEL, AnswerableGrade, Grade, judge_answer, recall_at_k, summarise
+from evals.metrics import (
+    JUDGE_MODEL,
+    AnswerableGrade,
+    Grade,
+    first_gold_rank,
+    judge_answer,
+    ndcg_at_k,
+    recall_at_k,
+    summarise,
+)
 from evals.schema import EvalQuestion
-from tests.test_evals import answerable, unanswerable
+from tests.test_evals import DOC, answerable, unanswerable
 
 
 def test_recall_counts_distinct_gold_documents_at_chunk_ranks():
@@ -22,6 +32,34 @@ def test_recall_counts_distinct_gold_documents_at_chunk_ranks():
         recall_at_k(["a"], [], 5)
     with pytest.raises(ValueError, match="at least 1"):
         recall_at_k(["a"], ["a"], 0)
+
+
+def test_first_gold_rank_is_the_first_chunk_of_any_gold_document():
+    assert first_gold_rank(["a", "x"], ["a"]) == 1
+    assert first_gold_rank(["x", "x", "b", "a"], ["a", "b"]) == 3
+    assert first_gold_rank(["x", "y"], ["a"]) is None
+    assert first_gold_rank([], ["a"]) is None
+    with pytest.raises(ValueError, match="gold document"):
+        first_gold_rank(["a"], [])
+
+
+def test_ndcg_discounts_by_log_rank_and_credits_each_gold_document_once():
+    # One gold document: 1 / log2(1 + rank), and nothing past k.
+    assert ndcg_at_k(["a"], ["a"], 10) == 1
+    assert ndcg_at_k(["x", "x", "a"], ["a"], 10) == pytest.approx(1 / log2(4))
+    assert ndcg_at_k(["x", "x", "a"], ["a"], 2) == 0
+    # Repeat chunks of a gold judgment earn nothing, so they cannot beat the ideal.
+    assert ndcg_at_k(["a", "a", "a"], ["a", "b"], 10) == pytest.approx(1 / (1 + 1 / log2(3)))
+    assert ndcg_at_k(["a", "b"], ["a", "b"], 10) == 1
+    # Ideal DCG has at most k gold documents in it.
+    assert ndcg_at_k(["a"], ["a", "b", "c"], 1) == 1
+    assert ndcg_at_k(["x", "b", "a"], ["a", "b"], 10) == pytest.approx(
+        (1 / log2(3) + 1 / log2(4)) / (1 + 1 / log2(3))
+    )
+    with pytest.raises(ValueError, match="gold document"):
+        ndcg_at_k(["a"], [], 10)
+    with pytest.raises(ValueError, match="at least 1"):
+        ndcg_at_k(["a"], ["a"], 0)
 
 
 def fake_judge(grade, *, stop_reason="end_turn"):
@@ -136,10 +174,11 @@ def test_judge_enforces_applicable_correctness_and_rejects_empty_answers():
         Grade(correct=False, abstained=False, reason=" ")
 
 
-def row(question: dict, correct, abstained, recall5=1.0, recall10=1.0) -> dict:
+def row(question: dict, correct, abstained, recall5=1.0, recall10=1.0, doc_ids=()) -> dict:
+    hits = [{"chunk_id": f"{d}:0000", "doc_id": d, "score": 0.5} for d in doc_ids]
     return {
         "question": question,
-        "retrieval": {"recall@5": recall5, "recall@10": recall10},
+        "retrieval": {"hits": hits, "recall@5": recall5, "recall@10": recall10},
         "answer": {"text": "A saved answer."},
         "judgment": {"grade": {"correct": correct, "abstained": abstained}},
     }
@@ -147,8 +186,8 @@ def row(question: dict, correct, abstained, recall5=1.0, recall10=1.0) -> dict:
 
 def test_summary_uses_separate_denominators_and_macro_recall():
     rows = [
-        row(answerable(), True, False, 0.5, 1),
-        row(answerable(id="q002"), False, True, 1, 1),
+        row(answerable(), True, False, 0.5, 1, doc_ids=[DOC]),
+        row(answerable(id="q002"), False, True, 1, 1, doc_ids=["2025_1_1_2", "2025_1_1_2", DOC]),
         row(unanswerable(), None, True, None, None),
         row(unanswerable(id="q042"), None, False, None, None),
         {"question": answerable(id="q003"), "retrieval": None, "answer": None, "judgment": None},
@@ -157,6 +196,8 @@ def test_summary_uses_separate_denominators_and_macro_recall():
     assert summary["recall@5"] == 0.75
     assert summary["recall@10"] == 1
     assert summary["recall_questions"] == 2
+    assert summary["mrr@10"] == pytest.approx((1 + 1 / 3) / 2)
+    assert summarise([])["mrr@10"] is None
     assert summary["answer_correctness"] == {"passed": 1, "total": 2, "rate": 0.5}
     assert summary["correct_abstention"] == {"passed": 1, "total": 2, "rate": 0.5}
     assert summary["false_abstention"] == {"passed": 1, "total": 2, "rate": 0.5}

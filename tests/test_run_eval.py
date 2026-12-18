@@ -217,7 +217,9 @@ def test_main_reports_missing_credentials_and_preserves_retrieval(tmp_path, monk
     )
     record = new_run([question], run_eval.settings(corpus.read_bytes()))
     record["questions"][0]["retrieval"] = {
-        "hits": [{"chunk_id": make_chunk(1)["id"], "score": 0.5}],
+        "hits": [
+            {"chunk_id": make_chunk(1)["id"], "doc_id": make_chunk(1)["doc_id"], "score": 0.5}
+        ],
         "recall@5": 0,
         "recall@10": 0,
     }
@@ -300,7 +302,9 @@ def test_main_uses_both_openai_backends_and_custom_endpoint_without_anthropic(
     source = new_run(questions, settings(corpus.read_bytes()))
     for row in source["questions"]:
         row["retrieval"] = {
-            "hits": [{"chunk_id": make_chunk(1)["id"], "score": 0.5}],
+            "hits": [
+                {"chunk_id": make_chunk(1)["id"], "doc_id": make_chunk(1)["doc_id"], "score": 0.5}
+            ],
             "recall@5": 0 if row["question"]["answerable"] else None,
             "recall@10": 0 if row["question"]["answerable"] else None,
         }

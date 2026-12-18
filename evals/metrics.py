@@ -1,15 +1,20 @@
-"""Document recall and structured judges for correctness and abstention.
+"""Ranked retrieval metrics and structured judges for correctness and abstention.
 
-Recall counts distinct gold judgments in the first k *chunks*, matching what search
-returns. Only answerable questions have a recall denominator. Correctness is graded on
-answerable questions; correct abstention on unanswerable ones. False abstention is also
-reported, since refusing everything must not look like a good system.
+Recall, MRR and nDCG count gold judgments at *chunk* ranks, matching what search returns;
+a judgment earns credit once however many of its chunks come back. Only answerable
+questions have a retrieval denominator. nDCG is not reported yet: with one gold judgment
+per question it is a function of the first gold rank, like MRR (see experiments.md).
+
+Correctness is graded on answerable questions; correct abstention on unanswerable ones.
+False abstention is also reported, since refusing everything must not look like a good
+system.
 """
 
 import json
 import time
 from collections.abc import Sequence
 from dataclasses import dataclass
+from math import log2
 
 import anthropic
 from openai import OpenAI
@@ -18,6 +23,7 @@ from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 from evals.schema import EvalQuestion
 from generate.openai_compat import OutputMode, TokenParameter, structured_completion
 
+RANKED_K = 10  # MRR cut-off: the depth of hits a run saves
 JUDGE_MODEL = "claude-haiku-5-5"
 JUDGE_MAX_TOKENS = 2048
 JUDGE_SYSTEM = """\
@@ -50,18 +56,72 @@ Do not answer the legal question yourself or override the supplied answerability
 """
 
 
+def _gold_set(gold_doc_ids: Sequence[str]) -> set[str]:
+    gold = set(gold_doc_ids)
+    if not gold:
+        raise ValueError("ranked metrics need at least one gold document")
+    return gold
+
+
+def _check_k(k: int) -> None:
+    if k < 1:
+        raise ValueError("k must be at least 1")
+
+
 def recall_at_k(retrieved_doc_ids: Sequence[str], gold_doc_ids: Sequence[str], k: int) -> float:
     """Fraction of distinct gold documents found within the first k retrieved chunks.
 
     Duplicate chunks from one judgment occupy ranks but earn credit only once. Questions
     without gold documents are excluded by the caller, rather than awarded zero or one.
     """
-    if k < 1:
-        raise ValueError("k must be at least 1")
-    gold = set(gold_doc_ids)
-    if not gold:
-        raise ValueError("recall needs at least one gold document")
+    _check_k(k)
+    gold = _gold_set(gold_doc_ids)
     return len(set(retrieved_doc_ids[:k]) & gold) / len(gold)
+
+
+def first_gold_rank(retrieved_doc_ids: Sequence[str], gold_doc_ids: Sequence[str]) -> int | None:
+    """Rank, from 1, of the first chunk from any gold judgment; None if none came back.
+
+    Counted over chunks, not distinct judgments: the answer model sees the top chunks, so a
+    wrong judgment filling ranks 1-3 really does push the gold one down to 4.
+    """
+    gold = _gold_set(gold_doc_ids)
+    for rank, doc_id in enumerate(retrieved_doc_ids, 1):
+        if doc_id in gold:
+            return rank
+    return None
+
+
+def mrr(ranks: Sequence[int | None]) -> float:
+    """Mean reciprocal rank: 1 for rank 1, 0.5 for rank 2, ... and 0 when not found.
+
+    Only the first gold hit counts, so a second gold judgment never changes it. The cut-off
+    is however deep the caller searched.
+    """
+    if not ranks:
+        raise ValueError("no ranks to average")
+    return sum(1 / rank for rank in ranks if rank is not None) / len(ranks)
+
+
+def ndcg_at_k(retrieved_doc_ids: Sequence[str], gold_doc_ids: Sequence[str], k: int) -> float:
+    """Normalised discounted cumulative gain over the first k chunks, binary relevance.
+
+    Introduction to Information Retrieval, eq. 8.9, with gain 1 for the first chunk of each
+    gold judgment and 0 otherwise (a repeat chunk is not new information). DCG discounts a
+    gain at rank m by log2(1 + m); it is divided by the DCG of the ideal ranking, every gold
+    judgment first, so 1 means a perfect top k. With one gold judgment this is just
+    1 / log2(1 + first gold rank).
+    """
+    _check_k(k)
+    gold = _gold_set(gold_doc_ids)
+    found: set[str] = set()
+    dcg = 0.0
+    for rank, doc_id in enumerate(retrieved_doc_ids[:k], 1):
+        if doc_id in gold and doc_id not in found:
+            found.add(doc_id)
+            dcg += 1 / log2(1 + rank)
+    ideal = sum(1 / log2(1 + rank) for rank in range(1, min(len(gold), k) + 1))
+    return dcg / ideal
 
 
 class Grade(BaseModel):
@@ -190,7 +250,8 @@ def summarise(rows: Sequence[dict]) -> dict:
     """Summarise saved question records without conflating pending calls with failures.
 
     Retrieval and correctness use answerable questions only. Rates use completed verdicts;
-    coverage counts and the run's complete flag make a partial run explicit.
+    coverage counts and the run's complete flag make a partial run explicit. MRR is
+    computed from the saved hits, so runs saved before it existed get it too.
     """
     answerable = [r for r in rows if r["question"]["answerable"]]
     unanswerable = [r for r in rows if not r["question"]["answerable"]]
@@ -202,6 +263,14 @@ def summarise(rows: Sequence[dict]) -> dict:
         values = [r["retrieval"][f"recall@{k}"] for r in retrieved]
         return sum(values) / len(values) if values else None
 
+    gold_ranks = [
+        first_gold_rank(
+            [hit["doc_id"] for hit in r["retrieval"]["hits"][:RANKED_K]],
+            r["question"]["gold_doc_ids"],
+        )
+        for r in retrieved
+    ]
+
     return {
         "questions": len(rows),
         "answerable": len(answerable),
@@ -212,6 +281,7 @@ def summarise(rows: Sequence[dict]) -> dict:
         "recall_questions": len(retrieved),
         "recall@5": mean_recall(5),
         "recall@10": mean_recall(10),
+        f"mrr@{RANKED_K}": mrr(gold_ranks) if gold_ranks else None,
         "answer_correctness": rate(
             sum(r["judgment"]["grade"]["correct"] is True for r in graded_answerable),
             len(graded_answerable),

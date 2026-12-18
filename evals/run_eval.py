@@ -40,6 +40,7 @@ from evals.metrics import (
     JUDGE_MAX_TOKENS,
     JUDGE_MODEL,
     JUDGE_SYSTEM,
+    RANKED_K,
     AnswerableGrade,
     Judgment,
     UnanswerableGrade,
@@ -323,6 +324,9 @@ def format_report(record: dict) -> str:
         value = s[f"recall@{k}"]
         score = f"{value:.2%}" if value is not None else "pending"
         lines.append(f"Recall@{k}: {score} ({s['recall_questions']} answerable questions)")
+    value = s[f"mrr@{RANKED_K}"]
+    score = f"{value:.3f}" if value is not None else "pending"
+    lines.append(f"MRR@{RANKED_K}: {score} ({s['recall_questions']} answerable questions)")
     for key, label in (
         ("answer_correctness", "Answer correctness"),
         ("correct_abstention", "Correct abstention"),

@@ -4,6 +4,7 @@ from dataclasses import replace
 import pytest
 
 from evals import run
+from evals.metrics import mrr
 from evals.run import (
     DEEP_K,
     Result,
@@ -13,7 +14,6 @@ from evals.run import (
     gold_rank,
     hits_within,
     mcnemar_p,
-    mrr,
     rank_all,
     to_record,
 )

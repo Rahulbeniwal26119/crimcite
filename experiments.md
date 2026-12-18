@@ -261,6 +261,155 @@ The live end-to-end check used the eval entry point with OpenAI flags. `cli.py a
 uses the existing Anthropic generator; this experiment did not validate a live Anthropic
 call or add an OpenAI switch to that CLI. Its existing tests still pass.
 
+## R1 — MRR and nDCG@10 on the , 2026-12-18
+
+Question: do rank-aware metrics tell us anything about B0's search that hit@k and
+recall@k do not? Nothing new was searched or generated. Every number here comes from
+the ranks already saved in [baseline_2026-12-13.json](evals/results/baseline_2026-12-13.json)
+(top 10) and [dense.json](evals/results/dense.json) (top 50, plus the rank of the
+evidence passage). The two files agree on the first gold rank for all 40 answerable
+questions.
+
+### What changed in the code
+
+- `evals/metrics.py` now holds `first_gold_rank` and `mrr`, used by both runners.
+  Before, `mrr` existed only in `evals/run.py`. It also holds `ndcg_at_k`, with tests.
+- `evals/run_eval.py` reports **MRR@10**. It is computed from each run's saved hits, so
+  runs saved before this change report it too.
+- **nDCG@10 is implemented but not reported.** On this eval set it repeats MRR; see below.
+
+### Definitions
+
+All four are per answerable question, at chunk ranks, then averaged over the 40. A
+judgment counts once, however many of its chunks come back.
+
+| Metric | Per question | Asks |
+| --- | --- | --- |
+| hit@k | 1 if any gold judgment is in the top k, else 0 | Did the model get *something* right? |
+| recall@k | gold judgments in the top k / gold judgments listed | Did it get *everything* right? |
+| MRR | 1 / rank of the first gold chunk; 0 if absent | How high is the first right result? |
+| nDCG@k | DCG / ideal DCG, binary gain | How high are *all* the right results? |
+
+nDCG follows Manning, Raghavan and Schütze, *Introduction to Information Retrieval*,
+§8.4, with gain 1 for the first chunk of each gold judgment and 0 for everything else:
+
+```text
+DCG@k  = sum over the first chunk of each gold judgment in the top k of 1 / log2(1 + rank)
+nDCG@k = DCG@k / DCG@k of the ideal ranking (every gold judgment at the top)
+```
+
+With one gold judgment, nDCG@k is simply `1 / log2(1 + rank)` and MRR is `1 / rank`. Both
+discount lower ranks, nDCG more gently: rank 2 scores 0.63 vs 0.50, rank 8 scores 0.32 vs
+0.13.
+
+### Results
+
+| | Gold judgment | Evidence passage |
+| --- | --- | --- |
+| hit@5 | 35/40 | 26/40 |
+| hit@10 | 38/40 | 31/40 |
+| recall@5 | 86.25% | — |
+| recall@10 | 93.75% | — |
+| MRR@5 | 0.875 | — |
+| **MRR@10** | **0.885** | 0.456 |
+| MRR@50 | 0.888 | 0.466 |
+| nDCG@10 (not reported) | 0.890 | — |
+
+The evidence passage is the first chunk that contains the question's `evidence` quote.
+
+Thirty-four questions score 1 on every judgment metric. The other six:
+
+| Question | Kind | First gold rank | MRR | nDCG@10 | B0 verdict |
+| --- | --- | --- | --- | --- | --- |
+| q001 | legal_rule | 1 | 1.000 | 0.613 | Wrong answer |
+| q004 | legal_rule | 6 | 0.167 | 0.356 | False abstention |
+| q030 | case_name | 33 | 0 | 0 | False abstention |
+| q034 | citation | 8 | 0.125 | 0.315 | False abstention |
+| q035 | citation | 11 | 0 | 0 | False abstention |
+| q036 | citation | 8 | 0.125 | 0.315 | False abstention |
+
+MRR@10 by kind: procedure, case_outcome and hindi 1.00; legal_rule 0.95; case_name 0.75;
+**citation 0.08**.
+
+### What each metric reveals
+
+**hit@5 vs recall@5: the same, except for q001.** Thirty-nine questions have one gold
+judgment, so "any" and "all" coincide. q001 lists two. Vihaan Kumar is at rank 1, and Mihir
+Rajesh Shah is not in the top 10. That gives hit@5 = 1 but recall@5 = 0.5: the whole 1.25-point
+gap between 87.5% and 86.25%.
+
+**MRR: the judgment is first or nowhere useful.** Every gold judgment that reaches the
+top 5 is at rank 1. No question has it at ranks 2–5. So there is no headroom from
+reordering within the top 5 at judgment level: the deficit (1 − 0.885) comes entirely from
+the five misses. All 30 correctly answered questions have their gold judgment at rank 1;
+the 10 failed ones average 0.54. By kind, MRR shows the problem is concentrated in lookups
+by exact identifier: citations average 0.08 and case names 0.75, against 0.95 or more for
+everything asked in words. That is B0's first failure pattern, and the case for adding BM25.
+
+MRR@10 is slightly kinder than the pipeline deserves. Ranks 6–8 (q004, q034, q036) earn
+0.010 of its value, but the answer model only sees the top 5 and abstained on all three.
+MRR@5 (0.875) is the stricter number for this pipeline. MRR@50 (0.888) is the one to
+watch for a reranker, since anything in the top 50 is something it could promote.
+
+**nDCG@10: nothing new, except on q001.** For the 39 single-gold questions it is a fixed
+function of the first gold rank, so it orders questions exactly as MRR does; only the
+curve differs. Its gentler discount gives more credit to ranks 6–10, which this pipeline
+never shows the model, so it fits worse than MRR here. The one question where it adds
+information is q001. MRR gives it a perfect 1.0 and never notices the missing second
+judgment; nDCG gives 0.61. That is why it is implemented but not reported.
+
+**The gap the judgment metrics hide: right case, wrong passage.** Judgment MRR is 0.885;
+evidence-passage MRR is 0.456. Nine questions have the gold judgment at rank 1 but the
+evidence chunk outside the top 5: q001, q002, q005, q011, q017, q024, q031, q039 and q040.
+Three of those failed (q001 wrong; q024 and q031 false abstentions); this is B0's second
+failure pattern, measured. Treat the passage rank as a proxy, not a label: 30 of the 40
+quotes appear only in reporter headnotes, and six of those nine questions were still
+answered correctly.
+
+### When nDCG would earn its place
+
+nDCG needs more than one thing per question to rank, and this eval set gives it only one.
+It becomes the right metric when either is true:
+
+1. **Several gold judgments are labelled per question.** A legal rule is often laid down
+   in more than one case. nDCG rewards finding all of them high up; MRR is satisfied by one.
+2. **Relevance is graded.** For example: 2 = the chunk that holds the evidence, 1 = another
+   chunk of a gold judgment, 0 = a different judgment. nDCG then measures what the
+   evidence-passage rank only approximates, with partial credit that MRR and recall
+   cannot give. The reranker step is the natural time to add these labels, since a
+   reranker's job is putting the best passage first.
+
+Until then, watch hit@5 (what the model is given), MRR (how high it sits) and hit@50 (what
+a reranker could recover), for both the judgment and the evidence passage.
+
+### Limits
+
+- 40 answerable questions: one question can move MRR by up to 0.025. Compare runs
+  question by question with `python -m evals.run --compare`; its McNemar test is on
+  hit@5, not MRR.
+- One retrieval configuration. Search was re-run on 2026-12-18 against the same corpus and
+  embedding settings: the top 10 chunk ids matched B0 in order for all 50 questions, and
+  `evals.run --compare dense <fresh run>` moved 0 questions (judgment and evidence ranks,
+  top 50). Reproducible ranks are not a larger sample; the 40-question limit stands.
+- q001's labels need the audit already noted under B0. Its nDCG penalty rests on the
+  second gold judgment being required.
+
+### Reproduce
+
+The B0 run is complete, so `--resume` prints its report without searching or calling an
+API, and needs neither Qdrant nor an API key. It rewrites the file's stored summary, so
+point it at a copy:
+
+```bash
+cp evals/results/baseline_2026-12-13.json /tmp/b0.json
+uv run python -m evals.run_eval --answer-provider openai --answer-model gpt-6-luna \
+  --judge-provider openai --judge-model gpt-6-luna --output /tmp/b0.json --resume
+```
+
+This prints `MRR@10: 0.885`. The evidence-passage MRR and hit@k come from the summary in
+`evals/results/dense.json` (top 50). The table above recomputes them at 10 from the same
+saved ranks.
+
 ## Post 1 — ready for the author to publish
 
 Publication is manual, per the author's instruction, for Medium, Takovibe, and LinkedIn.
