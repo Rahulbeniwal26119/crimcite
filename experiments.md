@@ -21,6 +21,7 @@ configuration approved for this project; it is not a Sonnet/Haiku result.
 | Dataset | All 50 records in `evals/questions.jsonl`: 40 answerable, 10 unanswerable |
 | Retrieval improvements | No BM25, hybrid fusion, reranking, query rewriting, or web fallback |
 | Code | Based on `da83a5d`, with API usage capture and the cost-report helper added for this run |
+| Pipeline config | [evals/configs/baseline.yaml](evals/configs/baseline.yaml), written afterwards; see "Reproducing B0 from its config" below |
 
 Anthropic hit its usage limit during the earlier evaluation. GPT-6 Luna was explicitly
 approved for both generation and judging. The runner's defaults are still Anthropic;
@@ -215,6 +216,7 @@ From the repository root, with the corpus and embeddings already ingested and
 docker compose up -d
 uv run python -m evals.check
 HF_HUB_OFFLINE=1 uv run --env-file .env python -m evals.run_eval \
+  --config evals/configs/baseline.yaml \
   --answer-provider openai --answer-model gpt-6-luna \
   --judge-provider openai --judge-model gpt-6-luna \
   --output evals/results/baseline_NEXT.json
@@ -230,6 +232,29 @@ In this session the runner was launched using the existing `.venv/bin/python`, w
 Python launcher loading the allowed API/Qdrant/embedding keys from `.env` into the process
 environment and setting `HF_HUB_OFFLINE=1`; its module arguments match those above. Keys
 were not printed or written to the result artifacts.
+
+#### Reproducing B0 from its config, 2026-12-18
+
+Chunker, chunk size and overlap, embedding model and revision, Qdrant collection, and both
+retrieval depths now come from a YAML pipeline config instead of module constants.
+`baseline.yaml` holds B0's values. It is the default, so `--config` above changes nothing;
+it is spelled out so the command names its pipeline. Checked without API calls:
+
+| Check | Result |
+| --- | --- |
+| `ingest.chunk --config evals/configs/baseline.yaml` | 1,893 chunks, SHA-256 `2489f8a5…`: byte-identical to B0's corpus |
+| `ingest.embed --config …` | Nothing to embed; Qdrant 0 upserted, 0 deleted |
+| `run_eval --retrieval-only --config …` | Same ranked chunk IDs for 50/50 questions; scores identical; recall@5 86.25%, recall@10 93.75% |
+| Its run settings | Retrieval settings equal to B0's; `tests/test_run_eval.py` checks all the others |
+| `evals.run --config …` vs `dense.json` | 0 questions moved; gold hit@5 35/40, MRR 0.89 |
+
+Answers and verdicts were not regenerated. The config doesn't affect those stages, and
+model output varies between runs (see `q038` above), so a rerun could not show more than
+identical retrieval already does.
+
+`ingest.chunk` now writes `chunks.settings.json` beside the chunks. `ingest.embed` and
+`run_eval` refuse chunks made with a different chunker or tokenizer than the config's, so a
+config with another chunk size can't be scored on B0's chunks by mistake.
 
 To recompute the saved cost report without API calls:
 

@@ -7,8 +7,10 @@
         --answer-model gpt-6-luna --reuse-from evals/results/gpt6_luna.json \
         --output evals/results/gpt6_luna_haiku.json   # Luna's answers, rejudged by Haiku
 
-Defaults to production dense search, Sonnet answers and Haiku 5.5 judging. The generator
-sees 5 passages and recall scores the top 10. Answer and judge providers/models can be
+Defaults to production dense search, Sonnet answers and Haiku 5.5 judging. Chunking,
+embedding, collection and both depths come from --config (default evals/configs/baseline.yaml:
+the generator sees 5 passages and recall scores the top 10); the chunks file must have been
+made with that config. Answer and judge providers/models can be
 selected independently. OpenAI-compatible providers use Chat Completions, OPENAI_API_KEY
 and optional OPENAI_BASE_URL. Use --openai-output-mode json_object or text for servers
 without JSON Schema support; all modes are validated locally.
@@ -36,6 +38,7 @@ import openai
 from qdrant_client.http.exceptions import ResponseHandlingException
 
 import config
+from config import DEFAULT_PIPELINE, PipelineConfig, RetrievalConfig
 from evals.metrics import (
     JUDGE_MAX_TOKENS,
     JUDGE_MODEL,
@@ -70,13 +73,11 @@ from generate.openai_compat import (
     TokenParameter,
     generate_openai,
 )
-from ingest.chunk import Chunk
-from ingest.embed import CHUNKS_PATH, COLLECTION, MODEL_NAME, MODEL_REVISION, connect, load_model
+from ingest.chunk import Chunk, check_chunks_match
+from ingest.embed import CHUNKS_PATH, DEFAULT, connect, embed_texts, load_model
 from ingest.fetch import write_atomic
 from retrieve.search import Hit, search
 
-ANSWER_K = 5
-RETRIEVAL_K = 10
 DEFAULT_OUTPUT = Path(__file__).with_name("results") / "baseline.json"
 
 
@@ -103,17 +104,25 @@ def fingerprint(value: object) -> str:
 DEFAULT_OPTIONS = ModelOptions()
 
 
-def settings(corpus: bytes, options: ModelOptions = DEFAULT_OPTIONS) -> dict:
-    """Enough provenance to prevent mixing a resumed run with a different experiment."""
+def settings(
+    corpus: bytes,
+    options: ModelOptions = DEFAULT_OPTIONS,
+    pipeline: PipelineConfig = DEFAULT,
+) -> dict:
+    """Enough provenance to prevent mixing a resumed run with a different experiment.
+
+    Chunk size and overlap are not listed: the corpus hash covers them. The keys are those
+    of the saved baseline runs, so the baseline config gives exactly their settings.
+    """
     result = {
-        "search": "dense",
-        "collection": COLLECTION,
-        "embedding_model": MODEL_NAME,
-        "embedding_revision": MODEL_REVISION,
+        "search": pipeline.retrieval.search,
+        "collection": pipeline.collection,
+        "embedding_model": pipeline.embedder.model,
+        "embedding_revision": pipeline.embedder.revision,
         "embedding_device": config.EMBED_DEVICE,
         "corpus_sha256": hashlib.sha256(corpus).hexdigest(),
-        "answer_k": ANSWER_K,
-        "retrieval_k": RETRIEVAL_K,
+        "answer_k": pipeline.retrieval.answer_k,
+        "retrieval_k": pipeline.retrieval.top_k,
         "answer_model": options.answer_model,
         "backup_model": BACKUP_MODEL,
         "effort": EFFORT,
@@ -260,15 +269,20 @@ def evaluate(
     *,
     retrieval_only: bool = False,
     generate_only: bool = False,
+    retrieval: RetrievalConfig = DEFAULT.retrieval,
 ) -> None:
-    """Run missing stages only. Errors propagate after saving every successful stage."""
+    """Run missing stages only. Errors propagate after saving every successful stage.
+
+    retrieval must be the config the record's settings came from; open_run refuses to
+    resume a run whose saved settings, both depths included, differ.
+    """
     rows = record["questions"]
     for row in rows:
         question = EvalQuestion.model_validate(row["question"])
         if row["retrieval"] is not None:
             continue
-        progress(f"{question.id}: retrieving top {RETRIEVAL_K}")
-        hits = search_fn(question.question, RETRIEVAL_K)
+        progress(f"{question.id}: retrieving top {retrieval.top_k}")
+        hits = search_fn(question.question, retrieval.top_k)
         # Detect a stale Qdrant collection before feeding the judge a different corpus.
         if any(chunks.get(hit.chunk.id) != hit.chunk for hit in hits):
             raise ValueError(
@@ -298,7 +312,7 @@ def evaluate(
             progress(f"{question.id} ({index}/{len(rows)}): generating with {model}")
             hits = [
                 Hit(score=h["score"], chunk=chunks[h["chunk_id"]])
-                for h in row["retrieval"]["hits"][:ANSWER_K]
+                for h in row["retrieval"]["hits"][: retrieval.answer_k]
             ]
             row["answer"] = answer_record(generate_fn(question.question, hits))
             checkpoint()
@@ -340,6 +354,7 @@ def format_report(record: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=DEFAULT_PIPELINE, help="pipeline YAML")
     parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
     parser.add_argument("--resume", action="store_true")
@@ -395,7 +410,9 @@ def main(argv: list[str] | None = None) -> int:
         print(message, file=sys.stderr, flush=True)
 
     try:
+        pipeline = PipelineConfig.from_yaml(args.config)
         questions = load_questions(args.questions)
+        check_chunks_match(pipeline, CHUNKS_PATH)
         corpus = CHUNKS_PATH.read_bytes()
         chunks = {
             c.id: c
@@ -403,7 +420,8 @@ def main(argv: list[str] | None = None) -> int:
             if line.strip()
             for c in [Chunk(**json.loads(line))]
         }
-        record = open_run(args.output, new_run(questions, settings(corpus, options)), args.resume)
+        expected = new_run(questions, settings(corpus, options, pipeline))
+        record = open_run(args.output, expected, args.resume)
         if args.reuse_from:
             reuse_stages(record, args.reuse_from)
         checkpoint()
@@ -418,10 +436,12 @@ def main(argv: list[str] | None = None) -> int:
             if any(r["retrieval"] is None for r in record["questions"]):
                 warnings.filterwarnings("ignore", "Failed to obtain server version")
                 qdrant = connect()
-                if not qdrant.collection_exists(COLLECTION):
-                    raise ValueError(f"Qdrant has no {COLLECTION!r}; run python -m ingest.embed")
+                if not qdrant.collection_exists(pipeline.collection):
+                    raise ValueError(
+                        f"Qdrant has no {pipeline.collection!r}; run python -m ingest.embed"
+                    )
                 progress("Loading the search model...")
-                load_model()
+                load_model(pipeline.embedder)
 
             def client() -> anthropic.Anthropic:
                 nonlocal claude
@@ -476,13 +496,20 @@ def main(argv: list[str] | None = None) -> int:
             evaluate(
                 record,
                 chunks,
-                lambda question, k: search(qdrant, question, k),
+                lambda question, k: search(
+                    qdrant,
+                    question,
+                    k,
+                    embed=lambda texts: embed_texts(texts, pipeline.embedder),
+                    collection=pipeline.collection,
+                ),
                 generate_answer,
                 judge,
                 checkpoint,
                 progress,
                 retrieval_only=args.retrieval_only,
                 generate_only=args.generate_only,
+                retrieval=pipeline.retrieval,
             )
         finally:
             if qdrant is not None:

@@ -56,6 +56,14 @@ it cannot, where the right response is to say so.
 - [evals/run_eval.py](evals/run_eval.py) measures the full pipeline. One model writes
   each answer; a second model call grades it against the expected answer.
 
+Chunking, the embedding model and retrieval depth are set by a pipeline config in
+[evals/configs/](evals/configs/); [baseline.yaml](evals/configs/baseline.yaml) is the
+default and reproduces the baseline. To try a change, copy it, edit the copy, give it its
+own `collection`, and pass it with `--config` to `ingest.chunk`, `ingest.embed` and the
+evals. Every config still shares `data/chunks/chunks.jsonl` and the vectors file, so
+changing the chunks replaces the baseline's: re-chunk and re-embed with `baseline.yaml`
+to go back.
+
 The baseline of 2026-12-13, with GPT-6 Luna writing and grading, is in
 [experiments.md](experiments.md):
 

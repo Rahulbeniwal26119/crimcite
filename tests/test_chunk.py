@@ -1,19 +1,26 @@
+import json
 import re
 from dataclasses import replace
 from itertools import pairwise
 
 import pytest
 
+from config import ChunkerConfig, default_pipeline
 from ingest.chunk import (
     add_overlap,
     check,
+    check_chunks_match,
     chunk_document,
+    chunk_settings,
     pack,
     paragraph_starts,
+    settings_path,
     split_long,
     to_token,
 )
 from ingest.parse import Page
+
+BASELINE = ChunkerConfig(name="paragraph", size=800, overlap=100)
 
 META = {
     "citation": "[2025] 1 S.C.R. 212",
@@ -50,17 +57,17 @@ def test_to_token_when_a_token_starts_on_the_newline():
 
 
 def test_split_long():
-    assert split_long(1260, 2160) == [(1260, 1960), (1960, 2160)]
-    assert split_long(0, 700) == [(0, 700)]
+    assert split_long(1260, 2160, 700) == [(1260, 1960), (1960, 2160)]
+    assert split_long(0, 700, 700) == [(0, 700)]
 
 
 def test_worked_example():
     units = [(0, 500), (500, 510), (510, 710), (710, 1010), (1010, 1260), (1260, 2160)]
     units.append((2160, 2310))
-    pieces = [piece for unit in units for piece in split_long(*unit)]
-    packed = pack(pieces, judgment=500)
+    pieces = [piece for unit in units for piece in split_long(*unit, 700)]
+    packed = pack(pieces, judgment=500, new_tokens=700)
     assert packed == [(0, 500), (500, 1010), (1010, 1260), (1260, 1960), (1960, 2310)]
-    assert add_overlap(packed, judgment=500) == [
+    assert add_overlap(packed, judgment=500, overlap=100) == [
         (0, 500),
         (500, 1010),
         (910, 1260),
@@ -70,14 +77,15 @@ def test_worked_example():
 
 
 def test_span_swallowed_by_the_next_overlap_is_dropped():
-    assert add_overlap([(0, 500), (500, 580), (580, 1280)], judgment=500) == [(0, 500), (500, 1280)]
+    spans = [(0, 500), (500, 580), (580, 1280)]
+    assert add_overlap(spans, judgment=500, overlap=100) == [(0, 500), (500, 1280)]
 
 
 def test_chunks_carry_pages_section_and_metadata():
     pages = make_pages(
         "Headnote text.", "Judgment / Order of the Supreme Court\n1. Facts.", "2. Law."
     )
-    headnote, judgment = chunk_document(pages, META, words)
+    headnote, judgment = chunk_document(pages, META, BASELINE, words)
     assert (headnote.section, headnote.text) == ("headnote", "Headnote text.")
     assert (headnote.page_start, headnote.page_end) == (1, 1)
     assert judgment.section == "judgment"
@@ -93,7 +101,7 @@ def test_chunks_carry_pages_section_and_metadata():
 def test_long_text_is_covered_with_overlap():
     body = " ".join(f"w{n}" for n in range(2000))
     pages = make_pages("Headnote.", f"Judgment / Order of the Supreme Court\n{body}")
-    _, *chunks = chunk_document(pages, META, words)
+    _, *chunks = chunk_document(pages, META, BASELINE, words)
     assert all(c.n_tokens <= 800 for c in chunks)
     for before, after in pairwise(chunks):
         assert before.text.split()[-100:] == after.text.split()[:100]
@@ -102,11 +110,48 @@ def test_long_text_is_covered_with_overlap():
 
 def test_missing_judgment_line_fails():
     with pytest.raises(ValueError, match="Judgment / Order"):
-        chunk_document(make_pages("Only a headnote."), META, words)
+        chunk_document(make_pages("Only a headnote."), META, BASELINE, words)
 
 
 def test_missing_metadata_fails():
     pages = make_pages("Headnote.", "Judgment / Order of the Supreme Court\n1. Facts.")
-    chunk = chunk_document(pages, META, words)[0]
+    chunk = chunk_document(pages, META, BASELINE, words)[0]
     with pytest.raises(ValueError, match="missing title"):
-        check(replace(chunk, title=""))
+        check(replace(chunk, title=""), 800)
+
+
+def test_a_smaller_config_makes_smaller_chunks_with_its_overlap():
+    body = " ".join(f"w{n}" for n in range(2000))
+    pages = make_pages("Headnote.", f"Judgment / Order of the Supreme Court\n{body}")
+    small = ChunkerConfig(name="paragraph", size=300, overlap=50)
+    _, *chunks = chunk_document(pages, META, small, words)
+    assert all(c.n_tokens <= 300 for c in chunks)
+    for before, after in pairwise(chunks):
+        assert before.text.split()[-50:] == after.text.split()[:50]
+    assert chunks[-1].text.endswith("w1999")
+    _, *baseline_chunks = chunk_document(pages, META, BASELINE, words)
+    assert len(chunks) > len(baseline_chunks)
+
+
+# ------------------------------------------------------------------ which settings made a file
+
+
+def test_chunks_made_with_the_config_pass(tmp_path):
+    path = tmp_path / "chunks.jsonl"
+    settings_path(path).write_text(json.dumps(chunk_settings(default_pipeline())))
+    check_chunks_match(default_pipeline(), path)
+
+
+def test_chunks_made_another_way_are_refused(tmp_path):
+    path = tmp_path / "chunks.jsonl"
+    settings_path(path).write_text(json.dumps(chunk_settings(default_pipeline())))
+    smaller = default_pipeline().model_copy(
+        update={"name": "small", "chunker": BASELINE.model_copy(update={"size": 400})}
+    )
+    with pytest.raises(ValueError, match="not with config 'small'"):
+        check_chunks_match(smaller, path)
+
+
+def test_chunks_without_a_settings_file_are_refused(tmp_path):
+    with pytest.raises(ValueError, match="missing"):
+        check_chunks_match(default_pipeline(), tmp_path / "chunks.jsonl")

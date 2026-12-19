@@ -4,9 +4,8 @@ import numpy as np
 import pytest
 from qdrant_client import QdrantClient
 
-from ingest import embed
 from ingest.embed import (
-    COLLECTION,
+    DEFAULT,
     DIM,
     check_vectors,
     embed_missing,
@@ -47,10 +46,9 @@ def test_cache_survives_the_round_trip(tmp_path, cache):
         np.testing.assert_array_equal(loaded[key], vector)
 
 
-def test_cache_from_another_model_revision_is_refused(tmp_path, cache, monkeypatch):
-    monkeypatch.setattr(embed, "MODEL_REVISION", "an-older-revision")
-    write_cache(tmp_path / "v.parquet", cache)
-    monkeypatch.undo()
+def test_cache_from_another_model_revision_is_refused(tmp_path, cache):
+    older = DEFAULT.embedder.model_copy(update={"revision": "0" * 40})
+    write_cache(tmp_path / "v.parquet", cache, older)
     with pytest.raises(ValueError, match="was made with"):
         read_cache(tmp_path / "v.parquet")
 
@@ -117,14 +115,14 @@ def test_corrected_metadata_is_upserted(client, chunks, cache):
     sync_qdrant(client, chunks, cache)
     corrected = [{**chunks[0], "title": "A versus B (corrected)"}, *chunks[1:]]
     assert sync_qdrant(client, corrected, cache) == (1, 0)
-    point = client.retrieve(COLLECTION, [point_id(chunks[0]["id"])])[0]
+    point = client.retrieve(DEFAULT.collection, [point_id(chunks[0]["id"])])[0]
     assert point.payload["title"] == "A versus B (corrected)"
 
 
 def test_chunks_that_no_longer_exist_are_deleted(client, chunks, cache):
     sync_qdrant(client, chunks, cache)
     assert sync_qdrant(client, chunks[:2], cache) == (0, 1)
-    assert client.count(COLLECTION).count == 2
+    assert client.count(DEFAULT.collection).count == 2
 
 
 def test_rebuild_starts_from_an_empty_collection(client, chunks, cache):

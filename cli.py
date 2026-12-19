@@ -21,7 +21,7 @@ from qdrant_client.http.exceptions import ResponseHandlingException
 
 import config
 from generate.answer import AnswerUnavailable, generate, make_client, render_sources
-from ingest.embed import COLLECTION, EmbedFn, connect, embed_texts, load_model
+from ingest.embed import DEFAULT, EmbedFn, connect, embed_texts, load_model
 from retrieve.search import search, show
 
 
@@ -114,8 +114,9 @@ def main(argv: list[str] | None = None) -> int:
     warnings.filterwarnings("ignore", "Failed to obtain server version")
     try:
         claude, qdrant = make_client(), connect()
-        if not qdrant.collection_exists(COLLECTION):  # checked first: loading the model is slow
-            return fail(f"Qdrant has no {COLLECTION!r} collection. Fill it: python -m ingest.embed")
+        collection = DEFAULT.collection
+        if not qdrant.collection_exists(collection):  # checked first: loading the model is slow
+            return fail(f"Qdrant has no {collection!r} collection. Fill it: python -m ingest.embed")
         status("Loading the search model...")
         load_model()
         if args.question:

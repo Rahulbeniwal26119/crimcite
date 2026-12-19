@@ -4,6 +4,7 @@ Usage (from the repo root, with Qdrant running: docker compose up -d):
     uv run --env-file .env python -m evals.run                  # print the report
     uv run --env-file .env python -m evals.run --save dense     # also write results/dense.json
     uv run python -m evals.run --compare dense hybrid           # two saved runs, no Qdrant
+    uv run python -m evals.run --config evals/configs/other.yaml --save other
 
 Search only, no Claude: it costs nothing and takes seconds, so run it after every change to
 chunking, embedding or search. Only the answerable questions count here: the unanswerable
@@ -28,10 +29,11 @@ from pathlib import Path
 from qdrant_client.http.exceptions import ResponseHandlingException
 
 import config
+from config import DEFAULT_PIPELINE, PipelineConfig
 from evals.check import normalise
 from evals.metrics import first_gold_rank, mrr
-from evals.schema import QUESTIONS_PATH, EvalQuestion, QuestionFileError, load_questions
-from ingest.embed import COLLECTION, connect, load_model
+from evals.schema import QUESTIONS_PATH, EvalQuestion, load_questions
+from ingest.embed import connect, embed_texts, load_model
 from retrieve.search import Hit, search
 
 SEEN_K = 5  # passages Claude sees (cli.py ask's default -k): hit@5 is the number that matters
@@ -130,8 +132,8 @@ def format_report(results: Sequence[Result]) -> str:
 # ------------------------------------------------------------------ saved runs
 
 
-def to_record(results: Sequence[Result], name: str) -> dict:
-    """A run as JSON: when, the totals, and each question's ranks."""
+def to_record(results: Sequence[Result], name: str, pipeline: PipelineConfig | None = None) -> dict:
+    """A run as JSON: when, with which pipeline, the totals, and each question's ranks."""
     n = len(results)
     summary = {}
     for label, ranks in [
@@ -146,6 +148,7 @@ def to_record(results: Sequence[Result], name: str) -> dict:
     return {
         "name": name,
         "run_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        **({"pipeline": pipeline.model_dump()} if pipeline else {}),
         "n": n,
         "summary": summary,
         "questions": [
@@ -242,6 +245,7 @@ def fail(message: str) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=DEFAULT_PIPELINE, help="pipeline YAML")
     parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
     parser.add_argument(
         "--save",
@@ -267,26 +271,35 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     try:
+        pipeline = PipelineConfig.from_yaml(args.config)
         questions = load_questions(args.questions)
-    except QuestionFileError as error:
+    except ValueError as error:  # a bad config, or a QuestionFileError
         return fail(str(error))
 
     # When Qdrant is down its client warns about versions; the message below says it plainly.
     warnings.filterwarnings("ignore", "Failed to obtain server version")
     try:
         qdrant = connect()
-        if not qdrant.collection_exists(COLLECTION):  # checked first: loading the model is slow
-            return fail(f"Qdrant has no {COLLECTION!r} collection. Fill it: python -m ingest.embed")
+        collection = pipeline.collection
+        if not qdrant.collection_exists(collection):  # checked first: loading the model is slow
+            return fail(f"Qdrant has no {collection!r} collection. Fill it: python -m ingest.embed")
         print("Loading the search model...", file=sys.stderr)
-        load_model()
-        results = rank_all(questions, lambda question, k: search(qdrant, question, k))
+        load_model(pipeline.embedder)
+
+        def embed(texts: list[str]):
+            return embed_texts(texts, pipeline.embedder)
+
+        results = rank_all(
+            questions,
+            lambda question, k: search(qdrant, question, k, embed, collection),
+        )
     except ResponseHandlingException:
         return fail(f"Can't reach Qdrant at {config.QDRANT_URL}. Start it: docker compose up -d")
     print(format_report(results))
     if args.save:
         RESULTS_DIR.mkdir(exist_ok=True)
         path = RESULTS_DIR / f"{args.save}.json"
-        record = to_record(results, args.save)
+        record = to_record(results, args.save, pipeline)
         path.write_text(json.dumps(record, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"\nSaved {path}")
     return 0

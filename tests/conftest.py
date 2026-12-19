@@ -1,9 +1,12 @@
+import json
 from dataclasses import asdict
+from pathlib import Path
 
 import numpy as np
 import pytest
 
-from ingest.chunk import Chunk
+from config import default_pipeline
+from ingest.chunk import Chunk, chunk_settings, settings_path
 from ingest.embed import DIM, text_hash
 
 
@@ -27,6 +30,12 @@ def make_chunk(number: int) -> dict:
             text=f"text {number}",
         )
     )
+
+
+def write_corpus(path: Path, chunks: list[dict]) -> None:
+    """A chunks file, with the settings file saying the default pipeline made it."""
+    path.write_text("".join(json.dumps(chunk) + "\n" for chunk in chunks))
+    settings_path(path).write_text(json.dumps(chunk_settings(default_pipeline())))
 
 
 @pytest.fixture

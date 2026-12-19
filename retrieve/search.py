@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from qdrant_client import QdrantClient
 
 from ingest.chunk import Chunk
-from ingest.embed import CHUNK_HASH, COLLECTION, VECTOR_NAME, EmbedFn, connect, embed_texts
+from ingest.embed import CHUNK_HASH, DEFAULT, VECTOR_NAME, EmbedFn, connect, embed_texts
 
 
 @dataclass(frozen=True)
@@ -27,12 +27,16 @@ class Hit:
 
 
 def search(
-    client: QdrantClient, question: str, k: int = 5, embed: EmbedFn = embed_texts
+    client: QdrantClient,
+    question: str,
+    k: int = 5,
+    embed: EmbedFn = embed_texts,
+    collection: str = DEFAULT.collection,
 ) -> list[Hit]:
     """The k passages closest to the question, best first.
 
-    The question must be embedded by the same model as the passages, so this uses
-    ingest.embed's function rather than its own.
+    The question must be embedded by the same model as the passages in the collection, so
+    this uses ingest.embed's function rather than its own. Another pipeline passes both.
     """
     if not question.strip():
         raise ValueError("the question is empty")
@@ -40,7 +44,7 @@ def search(
         raise ValueError(f"k must be at least 1, got {k}")
     vector = embed([question])[0]
     response = client.query_points(
-        COLLECTION, query=vector.tolist(), using=VECTOR_NAME, limit=k, with_payload=True
+        collection, query=vector.tolist(), using=VECTOR_NAME, limit=k, with_payload=True
     )
     return [Hit(score=point.score, chunk=to_chunk(point.payload)) for point in response.points]
 

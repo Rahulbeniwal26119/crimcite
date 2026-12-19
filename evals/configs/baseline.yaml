@@ -1,0 +1,20 @@
+# B0, the dense retrieval baseline of 2026-12-13 (experiments.md).
+# Reproduces evals/results/baseline_2026-12-13.json: the same chunks (corpus SHA-256
+# 2489f8a5...) and the same retrieved chunk ids for all 50 questions.
+# Don't edit this file to try something else: copy it, rename it, and change the copy.
+name: baseline
+collection: chunks_bge_m3
+
+chunker:
+  name: paragraph
+  size: 800
+  overlap: 100
+
+embedder:
+  model: BAAI/bge-m3
+  revision: 5617a9f61b028005a4858fdac845db406aefb181
+
+retrieval:
+  search: dense
+  top_k: 10
+  answer_k: 5

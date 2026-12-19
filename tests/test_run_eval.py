@@ -1,16 +1,16 @@
 import json
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
 
 import httpx2
 import openai
 import pytest
 
+from config import DEFAULT_PIPELINE, PipelineConfig, RetrievalConfig, default_pipeline
 from evals import run_eval
 from evals.metrics import JUDGE_MODEL, Grade, Judgment
 from evals.run_eval import (
-    ANSWER_K,
-    RETRIEVAL_K,
     ModelOptions,
     answer_record,
     evaluate,
@@ -25,9 +25,13 @@ from evals.schema import EvalQuestion, load_questions
 from generate.answer import MODEL, Answer, Part
 from ingest.chunk import Chunk
 from retrieve.search import Hit
-from tests.conftest import make_chunk
+from tests.conftest import make_chunk, write_corpus
 from tests.test_evals import answerable, unanswerable
 from tests.test_openai_compat import candidate, completion
+
+# What evaluate() uses unless given another config.
+ANSWER_K = default_pipeline().retrieval.answer_k
+RETRIEVAL_K = default_pipeline().retrieval.top_k
 
 
 def fake_answer(question, hits):
@@ -204,7 +208,7 @@ def test_stale_qdrant_and_truncated_generation_fail_instead_of_scoring(tmp_path)
 def test_main_reports_missing_credentials_and_preserves_retrieval(tmp_path, monkeypatch, capsys):
     question = EvalQuestion.model_validate(answerable())
     corpus = tmp_path / "chunks.jsonl"
-    corpus.write_text(json.dumps(make_chunk(1)) + "\n")
+    write_corpus(corpus, [make_chunk(1)])
     monkeypatch.setattr(run_eval, "CHUNKS_PATH", corpus)
     monkeypatch.setattr(run_eval, "load_questions", lambda _: [question])
     closed = []
@@ -268,7 +272,7 @@ def test_main_uses_both_openai_backends_and_custom_endpoint_without_anthropic(
 ):
     questions = [EvalQuestion.model_validate(q) for q in (answerable(), unanswerable())]
     corpus = tmp_path / "chunks.jsonl"
-    corpus.write_text(json.dumps(make_chunk(1)) + "\n")
+    write_corpus(corpus, [make_chunk(1)])
     monkeypatch.setattr(run_eval, "CHUNKS_PATH", corpus)
     monkeypatch.setattr(run_eval, "load_questions", lambda _: questions)
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
@@ -374,3 +378,47 @@ def test_generate_only_saves_answers_without_calling_judge_then_resumes(tmp_path
     assert record["summary"]["judged"] == 0
     evaluate(record, chunks, unexpected, unexpected, fake_judgment, checkpoint, lambda _: None)
     assert record["complete"]
+
+
+def test_baseline_config_gives_the_baseline_runs_settings():
+    """Everything but the corpus hash and the device, which depend on the machine."""
+    path = Path(__file__).parent.parent / "evals" / "results" / "baseline_2026-12-13.json"
+    recorded = json.loads(path.read_text())["settings"]
+    options = ModelOptions(
+        answer_provider="openai",
+        answer_model="gpt-6-luna",
+        judge_provider="openai",
+        judge_model="gpt-6-luna",
+    )
+    pipeline = PipelineConfig.from_yaml(DEFAULT_PIPELINE)
+    made = settings(b"corpus", options, pipeline)
+    for machine_dependent in ("corpus_sha256", "embedding_device"):
+        del made[machine_dependent], recorded[machine_dependent]
+    assert made == recorded
+
+
+def test_depths_come_from_the_config(tmp_path):
+    question = EvalQuestion.model_validate(answerable())
+    hits = [Hit(score=0.5, chunk=Chunk(**make_chunk(i))) for i in range(1, 12)]
+    record = new_run([question], {})
+    asked = []
+
+    def search(text, k):
+        asked.append(k)
+        return hits[:k]
+
+    def generate(text, passages):
+        asked.append(len(passages))
+        return fake_answer(text, passages)
+
+    evaluate(
+        record,
+        {h.chunk.id: h.chunk for h in hits},
+        search,
+        generate,
+        fake_judgment,
+        lambda: None,
+        lambda _: None,
+        retrieval=RetrievalConfig(search="dense", top_k=8, answer_k=3),
+    )
+    assert asked == [8, 3]
