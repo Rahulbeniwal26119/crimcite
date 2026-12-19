@@ -1,6 +1,6 @@
 """Check evals/questions.jsonl against the library, and show the source behind a gold answer.
 
-Usage (from the repo root; needs data/chunks/chunks.jsonl from `python -m ingest.chunk`):
+Usage (from the repo root; needs data/chunks/chunks_bge_m3.jsonl from `python -m ingest.chunk`):
     uv run python -m evals.check              # every check, then where each evidence quote is
     uv run python -m evals.check --show q004  # one question with the passage that backs it
 
@@ -17,8 +17,9 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
+from config import default_pipeline
 from evals.schema import QUESTIONS_PATH, EvalQuestion, QuestionFileError, load_questions
-from ingest.chunk import OUT_PATH as CHUNKS_PATH
+from ingest.chunk import chunks_path
 from ingest.fetch import MANIFEST_PATH, load_manifest
 
 ANSWERABLE_COUNT = 40
@@ -39,8 +40,9 @@ def normalise(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
-def load_passages(path: Path = CHUNKS_PATH) -> dict[str, list[Passage]]:
-    """Every chunk, grouped by judgment."""
+def load_passages(path: Path | None = None) -> dict[str, list[Passage]]:
+    """Every chunk, grouped by judgment; by default the chunks cli.py serves."""
+    path = path or chunks_path(default_pipeline())
     if not path.exists():
         raise FileNotFoundError(f"{path} not found; run `uv run python -m ingest.chunk` first")
     by_doc: dict[str, list[Passage]] = defaultdict(list)

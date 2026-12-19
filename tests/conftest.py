@@ -5,8 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from config import default_pipeline
-from ingest.chunk import Chunk, chunk_settings, settings_path
+from config import PipelineConfig, default_pipeline
+from ingest import chunk as chunk_module
+from ingest import embed as embed_module
+from ingest.chunk import Chunk, chunk_settings, chunks_path, settings_path
 from ingest.embed import DIM, text_hash
 
 
@@ -32,10 +34,31 @@ def make_chunk(number: int) -> dict:
     )
 
 
-def write_corpus(path: Path, chunks: list[dict]) -> None:
-    """A chunks file, with the settings file saying the default pipeline made it."""
+def write_corpus(path: Path, chunks: list[dict], pipeline: PipelineConfig | None = None) -> None:
+    """A chunks file, with the settings file saying the pipeline (default: B0) made it."""
     path.write_text("".join(json.dumps(chunk) + "\n" for chunk in chunks))
-    settings_path(path).write_text(json.dumps(chunk_settings(default_pipeline())))
+    settings_path(path).write_text(json.dumps(chunk_settings(pipeline or default_pipeline())))
+
+
+@pytest.fixture
+def data_dir(tmp_path, monkeypatch):
+    """Chunks and vectors files go under tmp_path, never into data/."""
+    monkeypatch.setattr(chunk_module, "CHUNKS_DIR", tmp_path / "chunks")
+    monkeypatch.setattr(embed_module, "EMBEDDINGS_DIR", tmp_path / "embeddings")
+    (tmp_path / "chunks").mkdir()
+    return tmp_path
+
+
+@pytest.fixture
+def corpus(data_dir):
+    """Write chunks where a pipeline's chunks file belongs: corpus(chunks, pipeline)."""
+
+    def write(chunks: list[dict], pipeline: PipelineConfig | None = None) -> Path:
+        path = chunks_path(pipeline or default_pipeline())
+        write_corpus(path, chunks, pipeline)
+        return path
+
+    return write
 
 
 @pytest.fixture

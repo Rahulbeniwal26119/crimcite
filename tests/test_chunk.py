@@ -9,6 +9,7 @@ from config import ChunkerConfig, default_pipeline
 from ingest.chunk import (
     add_overlap,
     check,
+    check_can_write,
     check_chunks_match,
     chunk_document,
     chunk_settings,
@@ -155,3 +156,15 @@ def test_chunks_made_another_way_are_refused(tmp_path):
 def test_chunks_without_a_settings_file_are_refused(tmp_path):
     with pytest.raises(ValueError, match="missing"):
         check_chunks_match(default_pipeline(), tmp_path / "chunks.jsonl")
+
+
+def test_a_config_cannot_replace_chunks_other_settings_made(tmp_path):
+    path = tmp_path / "chunks.jsonl"
+    check_can_write(default_pipeline(), path)  # nothing there yet
+    settings_path(path).write_text(json.dumps(chunk_settings(default_pipeline())))
+    check_can_write(default_pipeline(), path)  # the same settings may rewrite it
+    smaller = default_pipeline().model_copy(
+        update={"name": "small", "chunker": BASELINE.model_copy(update={"size": 400})}
+    )
+    with pytest.raises(ValueError, match="its own collection"):
+        check_can_write(smaller, path)

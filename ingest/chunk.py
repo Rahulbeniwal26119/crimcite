@@ -1,13 +1,15 @@
 """Split parsed judgments into chunks that can be cited.
 
 Usage (from the repo root):
-    uv run python -m ingest.chunk                                 # write data/chunks/chunks.jsonl
+    uv run python -m ingest.chunk                       # write data/chunks/chunks_bge_m3.jsonl
     uv run python -m ingest.chunk --config evals/configs/other.yaml   # chunk another way
     uv run python -m ingest.chunk --show 2025_10_212_252 --number 3   # check one chunk by eye
 
 Chunk size, overlap and the tokenizer that counts tokens come from the pipeline config
-(default: config.DEFAULT_PIPELINE). Next to the chunks goes a small file saying which
-settings made them, so ingest.embed and the evals can refuse chunks made another way.
+(default: config.DEFAULT_PIPELINE). The chunks file is named after the config's Qdrant
+collection, so each index has its own. Next to it goes a small file saying which settings
+made the chunks: ingest.embed and the evals refuse chunks made another way, and a config
+can't overwrite chunks that another config, with other settings, made under that name.
 """
 
 import argparse
@@ -27,7 +29,7 @@ from config import DEFAULT_PIPELINE, ChunkerConfig, EmbedderConfig, PipelineConf
 from ingest.fetch import MANIFEST_PATH, load_manifest, write_atomic
 from ingest.parse import RAW_DIR, Page, load_metadata, parse_document
 
-OUT_PATH = RAW_DIR.parent / "chunks" / "chunks.jsonl"
+CHUNKS_DIR = RAW_DIR.parent / "chunks"
 
 JUDGMENT_RE = re.compile(r"(?m)^Judgment / Order of the Supreme Court$")
 PARA_RE = re.compile(r"(?m)^(\d{1,3})\.(?=\s)")  # a line starting like "70. "
@@ -225,12 +227,17 @@ def chunk_by_id(doc_id: str, pipeline: PipelineConfig, raw_dir: Path = RAW_DIR) 
         raise ValueError(f"{doc_id}: {exc}") from exc
 
 
-# ------------------------------------------------------------------ which settings made a file
+# ------------------------------------------------------------------ files, and what made them
 
 
-def settings_path(chunks_path: Path) -> Path:
-    """chunks.jsonl -> chunks.settings.json, beside it."""
-    return chunks_path.with_suffix(".settings.json")
+def chunks_path(pipeline: PipelineConfig) -> Path:
+    """One chunks file per collection: the chunks that collection is filled from."""
+    return CHUNKS_DIR / f"{pipeline.collection}.jsonl"
+
+
+def settings_path(chunks_file: Path) -> Path:
+    """chunks_bge_m3.jsonl -> chunks_bge_m3.settings.json, beside it."""
+    return chunks_file.with_suffix(".settings.json")
 
 
 def chunk_settings(pipeline: PipelineConfig) -> dict:
@@ -241,17 +248,43 @@ def chunk_settings(pipeline: PipelineConfig) -> dict:
     }
 
 
-def check_chunks_match(pipeline: PipelineConfig, chunks_path: Path) -> None:
+def check_chunks_match(pipeline: PipelineConfig, chunks_file: Path) -> None:
     """Fail unless these chunks were made with this pipeline's chunker and tokenizer."""
-    path = settings_path(chunks_path)
+    path = settings_path(chunks_file)
     if not path.exists():
         raise ValueError(f"{path} is missing: rerun python -m ingest.chunk --config ...")
     made_with = json.loads(path.read_text(encoding="utf-8"))
     if made_with != chunk_settings(pipeline):
         raise ValueError(
-            f"{chunks_path} was made with {made_with}, not with config {pipeline.name!r}: "
+            f"{chunks_file} was made with {made_with}, not with config {pipeline.name!r}: "
             "rerun python -m ingest.chunk with that config"
         )
+
+
+def check_can_write(pipeline: PipelineConfig, chunks_file: Path) -> None:
+    """Refuse to replace chunks that other settings made: that would swap another config's
+    index out from under it. Chunks with no settings file predate the check."""
+    path = settings_path(chunks_file)
+    if path.exists() and json.loads(path.read_text(encoding="utf-8")) != chunk_settings(pipeline):
+        raise ValueError(
+            f"{chunks_file} holds chunks made with other settings: give config "
+            f"{pipeline.name!r} its own collection name"
+        )
+
+
+def write_chunks(pipeline: PipelineConfig, chunks_file: Path) -> list[Chunk]:
+    """Chunk every document in the manifest and save them, with the settings that made them."""
+    check_can_write(pipeline, chunks_file)
+    doc_ids = [doc["id"] for doc in load_manifest(MANIFEST_PATH)["documents"]]
+    chunks = [chunk for doc_id in doc_ids for chunk in chunk_by_id(doc_id, pipeline)]
+    lines = [json.dumps(asdict(chunk), ensure_ascii=False) + "\n" for chunk in chunks]
+    # Old settings go first and new ones last, so a crash in between leaves no file
+    # vouching for chunks it did not make.
+    settings = json.dumps(chunk_settings(pipeline), indent=2) + "\n"
+    settings_path(chunks_file).unlink(missing_ok=True)
+    write_atomic(chunks_file, "".join(lines).encode())
+    write_atomic(settings_path(chunks_file), settings.encode())
+    return chunks
 
 
 # ------------------------------------------------------------------ cli
@@ -273,7 +306,7 @@ def show(chunk: Chunk, total: int) -> None:
 def main() -> int:
     p = argparse.ArgumentParser(description="Chunk every document, or show one chunk.")
     p.add_argument("--config", type=Path, default=DEFAULT_PIPELINE, help="pipeline YAML")
-    p.add_argument("--out", type=Path, default=OUT_PATH)
+    p.add_argument("--out", type=Path, help="default: data/chunks/COLLECTION.jsonl")
     p.add_argument("--show", metavar="DOC_ID", help="print one chunk instead of writing files")
     p.add_argument("--number", type=int, default=1, help="with --show, starting at 1")
     args = p.parse_args()
@@ -286,16 +319,13 @@ def main() -> int:
         show(chunks[args.number - 1], len(chunks))
         return 0
 
-    doc_ids = [doc["id"] for doc in load_manifest(MANIFEST_PATH)["documents"]]
-    chunks = [chunk for doc_id in doc_ids for chunk in chunk_by_id(doc_id, pipeline)]
-    lines = [json.dumps(asdict(chunk), ensure_ascii=False) + "\n" for chunk in chunks]
-    # Old settings go first and new ones last, so a crash in between leaves no file
-    # vouching for chunks it did not make.
-    settings = json.dumps(chunk_settings(pipeline), indent=2) + "\n"
-    settings_path(args.out).unlink(missing_ok=True)
-    write_atomic(args.out, "".join(lines).encode())
-    write_atomic(settings_path(args.out), settings.encode())
-    print(f"{len(chunks)} chunks from {len(doc_ids)} documents -> {args.out}")
+    out = args.out or chunks_path(pipeline)
+    try:
+        chunks = write_chunks(pipeline, out)
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    print(f"{len(chunks)} chunks from {len({c.doc_id for c in chunks})} documents -> {out}")
     print(f"made with config {pipeline.name!r} ({args.config})")
     return 0
 

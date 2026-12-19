@@ -1,0 +1,234 @@
+{
+  "name": "runner_2026-12-19",
+  "created_at": "2026-12-19T10:31:17+00:00",
+  "questions_sha256": "01ac0d1f7527f3c3db42d1778106b77fa688072639d21de4b72741720192a50e",
+  "answer_model": "gpt-6-luna",
+  "judge_model": "gpt-6-luna",
+  "configs": [
+    {
+      "name": "baseline",
+      "config": {
+        "name": "baseline",
+        "collection": "chunks_bge_m3",
+        "chunker": {
+          "name": "paragraph",
+          "size": 800,
+          "overlap": 100
+        },
+        "embedder": {
+          "model": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "retrieval": {
+          "search": "dense",
+          "top_k": 10,
+          "answer_k": 5
+        }
+      },
+      "run_file": "baseline.json",
+      "complete": true,
+      "index": {
+        "chunks": 1893,
+        "texts": 1893,
+        "cached": 1893,
+        "embedded": 0,
+        "upserted": 0,
+        "deleted": 0
+      },
+      "scores": {
+        "recall@5": 0.8625,
+        "recall@10": 0.9375,
+        "mrr@10": 0.8854166666666666,
+        "gold_seen": 0.8625,
+        "evidence_seen": {
+          "passed": 26,
+          "total": 40
+        },
+        "answer_correctness": {
+          "passed": 28,
+          "total": 40,
+          "rate": 0.7
+        },
+        "correct_abstention": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "false_abstention": {
+          "passed": 8,
+          "total": 40,
+          "rate": 0.2
+        },
+        "cost_usd": 0.06196995
+      },
+      "against_first": {
+        "gold_seen": {
+          "gained": [],
+          "lost": []
+        },
+        "correct": {
+          "gained": [],
+          "lost": []
+        }
+      }
+    },
+    {
+      "name": "small_chunks",
+      "config": {
+        "name": "small_chunks",
+        "collection": "chunks_bge_m3_s400_o50",
+        "chunker": {
+          "name": "paragraph",
+          "size": 400,
+          "overlap": 50
+        },
+        "embedder": {
+          "model": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "retrieval": {
+          "search": "dense",
+          "top_k": 10,
+          "answer_k": 5
+        }
+      },
+      "run_file": "small_chunks.json",
+      "complete": true,
+      "index": {
+        "chunks": 3692,
+        "texts": 3692,
+        "cached": 3692,
+        "embedded": 0,
+        "upserted": 0,
+        "deleted": 0
+      },
+      "scores": {
+        "recall@5": 0.9125,
+        "recall@10": 0.95,
+        "mrr@10": 0.8204166666666668,
+        "gold_seen": 0.9125,
+        "evidence_seen": {
+          "passed": 21,
+          "total": 40
+        },
+        "answer_correctness": {
+          "passed": 29,
+          "total": 40,
+          "rate": 0.725
+        },
+        "correct_abstention": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "false_abstention": {
+          "passed": 5,
+          "total": 40,
+          "rate": 0.125
+        },
+        "cost_usd": 0.04895655
+      },
+      "against_first": {
+        "gold_seen": {
+          "gained": [
+            "q004",
+            "q035"
+          ],
+          "lost": []
+        },
+        "correct": {
+          "gained": [
+            "q002",
+            "q004",
+            "q024",
+            "q037"
+          ],
+          "lost": [
+            "q022",
+            "q027",
+            "q028"
+          ]
+        }
+      }
+    },
+    {
+      "name": "answer_k8",
+      "config": {
+        "name": "answer_k8",
+        "collection": "chunks_bge_m3",
+        "chunker": {
+          "name": "paragraph",
+          "size": 800,
+          "overlap": 100
+        },
+        "embedder": {
+          "model": "BAAI/bge-m3",
+          "revision": "5617a9f61b028005a4858fdac845db406aefb181"
+        },
+        "retrieval": {
+          "search": "dense",
+          "top_k": 10,
+          "answer_k": 8
+        }
+      },
+      "run_file": "answer_k8.json",
+      "complete": true,
+      "index": {
+        "chunks": 1893,
+        "texts": 1893,
+        "cached": 1893,
+        "embedded": 0,
+        "upserted": 0,
+        "deleted": 0
+      },
+      "scores": {
+        "recall@5": 0.8625,
+        "recall@10": 0.9375,
+        "mrr@10": 0.8854166666666666,
+        "gold_seen": 0.9375,
+        "evidence_seen": {
+          "passed": 31,
+          "total": 40
+        },
+        "answer_correctness": {
+          "passed": 35,
+          "total": 40,
+          "rate": 0.875
+        },
+        "correct_abstention": {
+          "passed": 10,
+          "total": 10,
+          "rate": 1.0
+        },
+        "false_abstention": {
+          "passed": 4,
+          "total": 40,
+          "rate": 0.1
+        },
+        "cost_usd": 0.083302625
+      },
+      "against_first": {
+        "gold_seen": {
+          "gained": [
+            "q004",
+            "q034",
+            "q036"
+          ],
+          "lost": []
+        },
+        "correct": {
+          "gained": [
+            "q002",
+            "q004",
+            "q024",
+            "q034",
+            "q036",
+            "q037",
+            "q038"
+          ],
+          "lost": []
+        }
+      }
+    }
+  ]
+}

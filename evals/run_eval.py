@@ -73,8 +73,8 @@ from generate.openai_compat import (
     TokenParameter,
     generate_openai,
 )
-from ingest.chunk import Chunk, check_chunks_match
-from ingest.embed import CHUNKS_PATH, DEFAULT, connect, embed_texts, load_model
+from ingest.chunk import Chunk, check_chunks_match, chunks_path
+from ingest.embed import DEFAULT, connect, embed_texts, load_model
 from ingest.fetch import write_atomic
 from retrieve.search import Hit, search
 
@@ -352,15 +352,11 @@ def format_report(record: dict) -> str:
     return "\n".join(lines)
 
 
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--config", type=Path, default=DEFAULT_PIPELINE, help="pipeline YAML")
-    parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
-    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    parser.add_argument("--resume", action="store_true")
-    parser.add_argument(
-        "--reuse-from", type=Path, help="reuse compatible retrieval/answers in a new run"
-    )
+# ------------------------------------------------------------------ one experiment
+
+
+def add_model_arguments(parser: argparse.ArgumentParser) -> None:
+    """The answer and judge model flags, shared with evals.runner."""
     parser.add_argument("--answer-provider", choices=("anthropic", "openai"), default="anthropic")
     parser.add_argument("--answer-model", help="required for OpenAI-compatible answers")
     parser.add_argument("--judge-provider", choices=("anthropic", "openai"), default="anthropic")
@@ -377,6 +373,192 @@ def main(argv: list[str] | None = None) -> int:
         default="max_completion_tokens",
         help="use max_tokens for older compatible servers",
     )
+
+
+def model_options(parser: argparse.ArgumentParser, args: argparse.Namespace) -> ModelOptions:
+    for role in ("answer", "judge"):
+        model = getattr(args, f"{role}_model")
+        if getattr(args, f"{role}_provider") == "openai" and not (model and model.strip()):
+            parser.error(f"--{role}-model is required with --{role}-provider openai")
+    return ModelOptions(
+        answer_provider=args.answer_provider,
+        answer_model=args.answer_model or MODEL,
+        judge_provider=args.judge_provider,
+        judge_model=args.judge_model or JUDGE_MODEL,
+        openai_base_url=os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1",
+        openai_output_mode=args.openai_output_mode,
+        openai_token_parameter=args.openai_token_parameter,
+    )
+
+
+def load_corpus(pipeline: PipelineConfig) -> tuple[bytes, dict[str, Chunk]]:
+    """The config's chunks file, checked to be the config's chunks, raw and by chunk id."""
+    path = chunks_path(pipeline)
+    check_chunks_match(pipeline, path)
+    corpus = path.read_bytes()
+    chunks = {
+        c.id: c for line in corpus.splitlines() if line.strip() for c in [Chunk(**json.loads(line))]
+    }
+    return corpus, chunks
+
+
+def open_experiment(
+    pipeline: PipelineConfig,
+    options: ModelOptions,
+    questions: Sequence[EvalQuestion],
+    output: Path,
+    *,
+    resume: bool,
+    reuse_from: Path | None = None,
+) -> tuple[dict, dict[str, Chunk]]:
+    """A new run, or the saved one to resume, and the chunks it is scored against."""
+    corpus, chunks = load_corpus(pipeline)
+    record = open_run(output, new_run(questions, settings(corpus, options, pipeline)), resume)
+    if reuse_from:
+        reuse_stages(record, reuse_from)
+    save_run(record, output)
+    return record, chunks
+
+
+def complete_stages(
+    record: dict,
+    chunks: Mapping[str, Chunk],
+    pipeline: PipelineConfig,
+    options: ModelOptions,
+    output: Path,
+    progress: Callable[[str], None],
+    *,
+    retrieval_only: bool = False,
+    generate_only: bool = False,
+) -> None:
+    """Run the stages the record lacks, saving after each one. Errors propagate."""
+    if record["complete"]:
+        return
+
+    def checkpoint() -> None:
+        save_run(record, output)
+
+    # A fully retrieved checkpoint can generate and judge without Qdrant or the model.
+    qdrant = None
+    claude = None
+    compatible = None
+    try:
+        if any(r["retrieval"] is None for r in record["questions"]):
+            warnings.filterwarnings("ignore", "Failed to obtain server version")
+            qdrant = connect()
+            if not qdrant.collection_exists(pipeline.collection):
+                raise ValueError(
+                    f"Qdrant has no {pipeline.collection!r}; run python -m ingest.embed"
+                )
+            progress("Loading the search model...")
+            load_model(pipeline.embedder)
+
+        def client() -> anthropic.Anthropic:
+            nonlocal claude
+            if claude is None:
+                claude = make_client()
+            if not (claude.api_key or claude.auth_token or claude.credentials):
+                raise ValueError(
+                    "No Anthropic credentials. Set ANTHROPIC_API_KEY in .env and run "
+                    "`uv run --env-file .env python -m evals.run_eval --resume`, "
+                    "or sign in with `ant auth login`."
+                )
+            return claude
+
+        def openai_client() -> openai.OpenAI:
+            nonlocal compatible
+            if compatible is None:
+                if not os.environ.get("OPENAI_API_KEY"):
+                    raise ValueError(
+                        "Set OPENAI_API_KEY in .env for the OpenAI-compatible endpoint"
+                    )
+                compatible = openai.OpenAI(
+                    base_url=options.openai_base_url,
+                    max_retries=4,
+                    timeout=120,
+                )
+            return compatible
+
+        def generate_answer(question: str, hits: list[Hit]) -> Answer:
+            if options.answer_provider == "openai":
+                return generate_openai(
+                    openai_client(),
+                    question,
+                    hits,
+                    model=options.answer_model,
+                    output_mode=options.openai_output_mode,
+                    token_parameter=options.openai_token_parameter,
+                )
+            return generate(client(), question, hits, model=options.answer_model)
+
+        def judge(question: EvalQuestion, text: str) -> Judgment:
+            if options.judge_provider == "openai":
+                return judge_answer_openai(
+                    openai_client(),
+                    question,
+                    text,
+                    model=options.judge_model,
+                    output_mode=options.openai_output_mode,
+                    token_parameter=options.openai_token_parameter,
+                )
+            return judge_answer(client(), question, text, model=options.judge_model)
+
+        evaluate(
+            record,
+            chunks,
+            lambda question, k: search(
+                qdrant,
+                question,
+                k,
+                embed=lambda texts: embed_texts(texts, pipeline.embedder),
+                collection=pipeline.collection,
+            ),
+            generate_answer,
+            judge,
+            checkpoint,
+            progress,
+            retrieval_only=retrieval_only,
+            generate_only=generate_only,
+            retrieval=pipeline.retrieval,
+        )
+    finally:
+        if qdrant is not None:
+            qdrant.close()
+        if claude is not None:
+            claude.close()
+        if compatible is not None:
+            compatible.close()
+
+
+# Errors that stop a run but leave its saved stages usable with --resume.
+STOPPING_ERRORS = (
+    OSError,
+    ValueError,
+    anthropic.APIError,
+    anthropic.CredentialsError,
+    openai.APIError,
+    AnswerUnavailable,
+    ResponseHandlingException,
+)
+
+
+def progress(message: str) -> None:
+    print(message, file=sys.stderr, flush=True)
+
+
+# ------------------------------------------------------------------ cli
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--config", type=Path, default=DEFAULT_PIPELINE, help="pipeline YAML")
+    parser.add_argument("--questions", type=Path, default=QUESTIONS_PATH)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument(
+        "--reuse-from", type=Path, help="reuse compatible retrieval/answers in a new run"
+    )
+    add_model_arguments(parser)
     parser.add_argument(
         "--retrieval-only", action="store_true", help="save retrieval without API calls"
     )
@@ -388,148 +570,33 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--resume and --reuse-from cannot be combined")
     if args.retrieval_only and args.generate_only:
         parser.error("--retrieval-only and --generate-only cannot be combined")
-    for role in ("answer", "judge"):
-        model = getattr(args, f"{role}_model")
-        if getattr(args, f"{role}_provider") == "openai" and not (model and model.strip()):
-            parser.error(f"--{role}-model is required with --{role}-provider openai")
-    options = ModelOptions(
-        answer_provider=args.answer_provider,
-        answer_model=args.answer_model or MODEL,
-        judge_provider=args.judge_provider,
-        judge_model=args.judge_model or JUDGE_MODEL,
-        openai_base_url=os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1",
-        openai_output_mode=args.openai_output_mode,
-        openai_token_parameter=args.openai_token_parameter,
-    )
+    options = model_options(parser, args)
     record = None
-
-    def checkpoint() -> None:
-        save_run(record, args.output)
-
-    def progress(message: str) -> None:
-        print(message, file=sys.stderr, flush=True)
-
     try:
         pipeline = PipelineConfig.from_yaml(args.config)
         questions = load_questions(args.questions)
-        check_chunks_match(pipeline, CHUNKS_PATH)
-        corpus = CHUNKS_PATH.read_bytes()
-        chunks = {
-            c.id: c
-            for line in corpus.splitlines()
-            if line.strip()
-            for c in [Chunk(**json.loads(line))]
-        }
-        expected = new_run(questions, settings(corpus, options, pipeline))
-        record = open_run(args.output, expected, args.resume)
-        if args.reuse_from:
-            reuse_stages(record, args.reuse_from)
-        checkpoint()
-        if record["complete"]:
-            print(format_report(record))
-            return 0
-        # A fully retrieved checkpoint can generate and judge without Qdrant or the model.
-        qdrant = None
-        claude = None
-        compatible = None
-        try:
-            if any(r["retrieval"] is None for r in record["questions"]):
-                warnings.filterwarnings("ignore", "Failed to obtain server version")
-                qdrant = connect()
-                if not qdrant.collection_exists(pipeline.collection):
-                    raise ValueError(
-                        f"Qdrant has no {pipeline.collection!r}; run python -m ingest.embed"
-                    )
-                progress("Loading the search model...")
-                load_model(pipeline.embedder)
-
-            def client() -> anthropic.Anthropic:
-                nonlocal claude
-                if claude is None:
-                    claude = make_client()
-                if not (claude.api_key or claude.auth_token or claude.credentials):
-                    raise ValueError(
-                        "No Anthropic credentials. Set ANTHROPIC_API_KEY in .env and run "
-                        "`uv run --env-file .env python -m evals.run_eval --resume`, "
-                        "or sign in with `ant auth login`."
-                    )
-                return claude
-
-            def openai_client() -> openai.OpenAI:
-                nonlocal compatible
-                if compatible is None:
-                    if not os.environ.get("OPENAI_API_KEY"):
-                        raise ValueError(
-                            "Set OPENAI_API_KEY in .env for the OpenAI-compatible endpoint"
-                        )
-                    compatible = openai.OpenAI(
-                        base_url=options.openai_base_url,
-                        max_retries=4,
-                        timeout=120,
-                    )
-                return compatible
-
-            def generate_answer(question: str, hits: list[Hit]) -> Answer:
-                if options.answer_provider == "openai":
-                    return generate_openai(
-                        openai_client(),
-                        question,
-                        hits,
-                        model=options.answer_model,
-                        output_mode=options.openai_output_mode,
-                        token_parameter=options.openai_token_parameter,
-                    )
-                return generate(client(), question, hits, model=options.answer_model)
-
-            def judge(question: EvalQuestion, text: str) -> Judgment:
-                if options.judge_provider == "openai":
-                    return judge_answer_openai(
-                        openai_client(),
-                        question,
-                        text,
-                        model=options.judge_model,
-                        output_mode=options.openai_output_mode,
-                        token_parameter=options.openai_token_parameter,
-                    )
-                return judge_answer(client(), question, text, model=options.judge_model)
-
-            evaluate(
-                record,
-                chunks,
-                lambda question, k: search(
-                    qdrant,
-                    question,
-                    k,
-                    embed=lambda texts: embed_texts(texts, pipeline.embedder),
-                    collection=pipeline.collection,
-                ),
-                generate_answer,
-                judge,
-                checkpoint,
-                progress,
-                retrieval_only=args.retrieval_only,
-                generate_only=args.generate_only,
-                retrieval=pipeline.retrieval,
-            )
-        finally:
-            if qdrant is not None:
-                qdrant.close()
-            if claude is not None:
-                claude.close()
-            if compatible is not None:
-                compatible.close()
+        record, chunks = open_experiment(
+            pipeline,
+            options,
+            questions,
+            args.output,
+            resume=args.resume,
+            reuse_from=args.reuse_from,
+        )
+        complete_stages(
+            record,
+            chunks,
+            pipeline,
+            options,
+            args.output,
+            progress,
+            retrieval_only=args.retrieval_only,
+            generate_only=args.generate_only,
+        )
     except KeyboardInterrupt:
         progress(f"Interrupted. Saved stages remain in {args.output}; rerun with --resume.")
         return 130
-    except (
-        OSError,
-        ValueError,
-        anthropic.APIError,
-        anthropic.CredentialsError,
-        openai.APIError,
-        AnswerUnavailable,
-        ResponseHandlingException,
-    ) as error:
+    except STOPPING_ERRORS as error:
         progress(f"Evaluation stopped: {error}")
         if record is not None:
             progress(f"Saved stages remain in {args.output}; rerun with --resume.")

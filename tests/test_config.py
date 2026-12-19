@@ -109,3 +109,11 @@ def test_errors_name_the_file(tmp_path):
     bad.write_text("chunker: [unclosed")
     with pytest.raises(ValueError, match=r"bad\.yaml"):
         PipelineConfig.from_yaml(bad)
+
+
+@pytest.mark.parametrize("name", ["chunks/../x", "Chunks", "chunks bge", ""])
+def test_a_collection_name_must_also_be_a_safe_file_name(tmp_path, name):
+    data = baseline_data()
+    data["collection"] = name
+    with pytest.raises(ValueError, match="collection"):
+        PipelineConfig.from_yaml(write_config(tmp_path, data))

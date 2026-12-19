@@ -98,7 +98,9 @@ class RetrievalConfig(_Strict):
 
 class PipelineConfig(_Strict):
     name: str = Field(min_length=1)
-    collection: str = Field(min_length=1)  # the Qdrant collection holding this pipeline's chunks
+    # The Qdrant collection holding this pipeline's chunks, and the name of their chunks
+    # file. Configs that chunk and embed alike can share one; others must not.
+    collection: str = Field(pattern=r"^[a-z0-9_]+$")
     chunker: ChunkerConfig
     embedder: EmbedderConfig
     retrieval: RetrievalConfig

@@ -435,6 +435,110 @@ This prints `MRR@10: 0.885`. The evidence-passage MRR and hit@k come from the su
 `evals/results/dense.json` (top 50). The table above recomputes them at 10 from the same
 saved ranks.
 
+## R2 — three configs through the config runner, 2026-12-19
+
+`evals/runner.py` runs several pipeline configs end to end and writes one comparison.
+This first batch checks the runner and its embedding cache, and tests two ideas from B0's
+failure patterns: smaller chunks (pattern 2: the right case, but not its holding) and
+letting the answer model read more passages (`q004`: gold judgment at rank 6).
+
+### Configurations
+
+All three use BGE-M3 at B0's revision, dense search, top 10 retrieved, and GPT-6 Luna for
+both answers and verdicts, with B0's prompts. Only the named setting changes.
+
+| Config | Changes from B0 | Collection |
+| --- | --- | --- |
+| [baseline](evals/configs/baseline.yaml) | none | `chunks_bge_m3` |
+| [small_chunks](evals/configs/small_chunks.yaml) | chunks of 400 tokens with 50 overlap, not 800 with 100 | `chunks_bge_m3_s400_o50` |
+| [answer_k8](evals/configs/answer_k8.yaml) | the answer model reads 8 passages, not 5 | `chunks_bge_m3` (shared) |
+
+### What the cache did
+
+Vectors are now kept per model, keyed by the hash of the chunk's text, and never pruned.
+B0's 1,893 vectors were adopted into the new file without re-embedding.
+
+- **baseline**: 1,893 texts, all already saved; nothing embedded.
+- **small_chunks**: 3,692 texts. 22 were identical to baseline chunks and came from the
+  cache; 3,670 were embedded, in 157 s on the RTX 3050.
+- **answer_k8**: shares the baseline's collection, so it was not indexed again.
+
+The batch ran twice: first `--retrieval-only` (free), then without it, resuming the same
+run files to add answers and verdicts. The second pass embedded nothing, so
+`comparison.md` shows 0 embedded for every config. The counts above are from the first
+pass.
+
+The runner's baseline equals B0: identical settings, and the same ranked chunk IDs for all
+50 questions.
+
+### Results
+
+From [comparison.md](evals/results/runner_2026-12-19/comparison.md). *Gold seen* is recall
+at answer_k: the gold judgment among the passages the answer model read. *Evidence seen*
+counts questions where the evidence quote sits whole inside one of those passages.
+
+| Config | Chunks | Recall@5 | Recall@10 | MRR@10 | Gold seen | Evidence seen | Correct | False abstention | Est. cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| baseline | 1,893 | 86.25% | 93.75% | 0.885 | 86.25% | 26/40 | 28/40 | 8/40 | $0.0620 |
+| small_chunks | 3,692 | 91.25% | 95.00% | 0.820 | 91.25% | 21/40 | 29/40 | 5/40 | $0.0490 |
+| answer_k8 | 1,893 | 86.25% | 93.75% | 0.885 | 93.75% | 31/40 | 35/40 | 4/40 | $0.0833 |
+
+All three abstained correctly on 10/10 unanswerable questions. The batch cost about
+$0.19 in all.
+
+### How much is noise
+
+B0's pipeline has now been run three times with identical retrieval: 31/40 correct
+(`gpt6_luna.json`), 30/40 (B0) and 28/40 (this batch). `q002`, `q037` and `q038` change
+verdict between those runs with no change to the pipeline. The answer and judge models
+alone move the baseline by up to 3 questions, or 7.5 points.
+
+### What it shows
+
+**answer_k8 is a real improvement, and the first one this project has measured.** Against
+this batch's baseline it gained 7 questions and lost none (McNemar exact p = 0.016). Three
+of the gains, `q002`, `q037` and `q038`, are the unstable questions above, so set them
+aside. The other four are explained by what the model now reads:
+- `q004`, `q034` and `q036` had their gold judgment at ranks 6–8, which the model now sees;
+- `q024`'s gold case fills ranks 1 and 4–8, so three more of its passages are read.
+
+Even 35/40 less the three unstable gains is 32, above every baseline run. The cost is
+34% more per run, from the longer prompts. False abstentions halve, from 8 to 4.
+
+**small_chunks shows no clear effect on answers.** It gained 4 and lost 3 (p = 1.0), and
+two of its gains are unstable questions. Retrieval moves both ways:
+- recall rises (`q004` and `q035` now have their judgment in the top 5);
+- MRR falls, so the first gold passage ranks lower on average;
+- evidence seen falls from 26 to 21.
+
+That last measure is biased against small chunks: a 400-token chunk splits a long quote
+more often, and a split quote no longer counts as seen. It is cheaper, at $0.049, because
+the passages are shorter.
+
+### Limits
+
+- 40 answerable questions, one judge model, one run per config. The answer_k8 result is
+  the only one with a p-value below 0.05, and that p-value counts three gains that are
+  probably noise.
+- answer_k8 changes what the model reads, not what search finds. It does not touch the
+  misses search causes (`q030`, `q035` are still outside the top 10 at baseline chunk
+  size).
+- Combining answer_k 8 with smaller chunks was not run.
+
+### Reproduce
+
+```bash
+docker compose up -d
+HF_HUB_OFFLINE=1 uv run --env-file .env python -m evals.runner \
+  evals/configs/baseline.yaml evals/configs/small_chunks.yaml evals/configs/answer_k8.yaml \
+  --name runner_2026-12-19 \
+  --answer-provider openai --answer-model gpt-6-luna \
+  --judge-provider openai --judge-model gpt-6-luna
+```
+
+Repeating it in the same results folder prints the saved comparison without new API
+calls. Use a new `--name` for a fresh run.
+
 ## Post 1 — ready for the author to publish
 
 Publication is manual, per the author's instruction, for Medium, Takovibe, and LinkedIn.

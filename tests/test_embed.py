@@ -7,16 +7,20 @@ from qdrant_client import QdrantClient
 from ingest.embed import (
     DEFAULT,
     DIM,
+    LEGACY_VECTORS,
+    adopt_legacy_cache,
     check_vectors,
     embed_missing,
+    index,
     missing_texts,
     point_id,
-    prune,
     read_cache,
     sync_qdrant,
     text_hash,
+    vectors_path,
     write_cache,
 )
+from tests.conftest import make_chunk
 
 # ------------------------------------------------------------------ checks
 
@@ -87,10 +91,6 @@ def test_a_crash_keeps_the_slices_already_done(tmp_path, chunks, fake_embed):
     assert len(read_cache(tmp_path / "v.parquet")) == 2
 
 
-def test_prune_keeps_only_vectors_the_chunks_use(chunks, cache):
-    assert prune(cache, chunks[:2]).keys() == {text_hash(chunk) for chunk in chunks[:2]}
-
-
 # ------------------------------------------------------------------ qdrant
 
 
@@ -128,3 +128,94 @@ def test_chunks_that_no_longer_exist_are_deleted(client, chunks, cache):
 def test_rebuild_starts_from_an_empty_collection(client, chunks, cache):
     sync_qdrant(client, chunks, cache)
     assert sync_qdrant(client, chunks, cache, rebuild=True) == (3, 0)
+
+
+# ------------------------------------------------------------------ one vectors file per model
+
+
+def test_each_model_revision_has_its_own_vectors_file():
+    other = DEFAULT.embedder.model_copy(update={"revision": "1" * 40})
+    assert vectors_path(DEFAULT.embedder).name == "BAAI--bge-m3@5617a9f61b02.parquet"
+    assert vectors_path(other) != vectors_path(DEFAULT.embedder)
+
+
+def test_the_old_vectors_file_is_adopted_by_its_model(data_dir, cache):
+    (data_dir / "embeddings").mkdir()
+    write_cache(data_dir / "embeddings" / LEGACY_VECTORS, cache)
+    adopt_legacy_cache(DEFAULT.embedder)
+    assert read_cache(vectors_path(DEFAULT.embedder)).keys() == cache.keys()
+    assert not (data_dir / "embeddings" / LEGACY_VECTORS).exists()
+
+
+def test_the_old_vectors_file_is_left_alone_by_another_model(data_dir, cache):
+    (data_dir / "embeddings").mkdir()
+    write_cache(data_dir / "embeddings" / LEGACY_VECTORS, cache)
+    other = DEFAULT.embedder.model_copy(update={"revision": "1" * 40})
+    adopt_legacy_cache(other)
+    assert (data_dir / "embeddings" / LEGACY_VECTORS).exists()
+    assert not vectors_path(other).exists()
+
+
+# ------------------------------------------------------------------ the whole step, across configs
+
+
+def small(collection: str = "small"):
+    """B0's embedder with other chunks: a config that shares B0's vectors file."""
+    return DEFAULT.model_copy(
+        update={
+            "name": collection,
+            "collection": collection,
+            "chunker": DEFAULT.chunker.model_copy(update={"size": 400, "overlap": 50}),
+        }
+    )
+
+
+def counting(fake_embed):
+    asked = []
+
+    def embed(texts):
+        asked.extend(texts)
+        return fake_embed(texts)
+
+    return embed, asked
+
+
+def test_text_one_config_embedded_is_never_embedded_again(corpus, fake_embed):
+    client = QdrantClient(":memory:")
+    corpus([make_chunk(n) for n in (1, 2, 3)])
+    corpus([make_chunk(n) for n in (2, 3, 4)], small())
+    embed, asked = counting(fake_embed)
+
+    first = index(DEFAULT, client, embed=embed, log=lambda _: None)
+    assert (first.cached, first.embedded) == (0, 3)
+    other = index(small(), client, embed=embed, log=lambda _: None)
+    assert (other.cached, other.embedded) == (2, 1)  # only "text 4" is new
+    back = index(DEFAULT, client, embed=embed, log=lambda _: None)
+    assert (back.cached, back.embedded) == (3, 0)  # switching back costs nothing
+    assert asked == ["text 1", "text 2", "text 3", "text 4"]
+    assert client.count(DEFAULT.collection).count == 3
+    assert client.count("small").count == 3
+
+
+def test_another_model_revision_reuses_nothing(corpus, fake_embed):
+    client = QdrantClient(":memory:")
+    other = DEFAULT.model_copy(
+        update={
+            "name": "other",
+            "collection": "other",
+            "embedder": DEFAULT.embedder.model_copy(update={"revision": "1" * 40}),
+        }
+    )
+    corpus([make_chunk(n) for n in (1, 2)])
+    corpus([make_chunk(n) for n in (1, 2)], other)
+    embed, asked = counting(fake_embed)
+    index(DEFAULT, client, embed=embed, log=lambda _: None)
+    report = index(other, client, embed=embed, log=lambda _: None)
+    assert (report.cached, report.embedded) == (0, 2)
+    assert asked == ["text 1", "text 2", "text 1", "text 2"]
+
+
+def test_chunks_made_another_way_are_not_indexed(corpus, fake_embed):
+    path = corpus([make_chunk(1)], small())
+    with pytest.raises(ValueError, match="not with config"):
+        index(DEFAULT, QdrantClient(":memory:"), chunks_file=path, embed=fake_embed)

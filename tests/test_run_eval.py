@@ -25,7 +25,7 @@ from evals.schema import EvalQuestion, load_questions
 from generate.answer import MODEL, Answer, Part
 from ingest.chunk import Chunk
 from retrieve.search import Hit
-from tests.conftest import make_chunk, write_corpus
+from tests.conftest import make_chunk
 from tests.test_evals import answerable, unanswerable
 from tests.test_openai_compat import candidate, completion
 
@@ -205,11 +205,11 @@ def test_stale_qdrant_and_truncated_generation_fail_instead_of_scoring(tmp_path)
         answer_record(replace(fake_answer(question.question, [hit]), complete=False))
 
 
-def test_main_reports_missing_credentials_and_preserves_retrieval(tmp_path, monkeypatch, capsys):
+def test_main_reports_missing_credentials_and_preserves_retrieval(
+    tmp_path, monkeypatch, capsys, corpus
+):
     question = EvalQuestion.model_validate(answerable())
-    corpus = tmp_path / "chunks.jsonl"
-    write_corpus(corpus, [make_chunk(1)])
-    monkeypatch.setattr(run_eval, "CHUNKS_PATH", corpus)
+    corpus = corpus([make_chunk(1)])
     monkeypatch.setattr(run_eval, "load_questions", lambda _: [question])
     closed = []
     monkeypatch.setattr(
@@ -268,12 +268,10 @@ def test_reuse_preserves_only_compatible_stages_and_never_mixes_judges(tmp_path)
 
 
 def test_main_uses_both_openai_backends_and_custom_endpoint_without_anthropic(
-    tmp_path, monkeypatch, capsys
+    tmp_path, monkeypatch, capsys, corpus
 ):
     questions = [EvalQuestion.model_validate(q) for q in (answerable(), unanswerable())]
-    corpus = tmp_path / "chunks.jsonl"
-    write_corpus(corpus, [make_chunk(1)])
-    monkeypatch.setattr(run_eval, "CHUNKS_PATH", corpus)
+    corpus = corpus([make_chunk(1)])
     monkeypatch.setattr(run_eval, "load_questions", lambda _: questions)
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     monkeypatch.setenv("OPENAI_BASE_URL", "https://compatible.example/v1")

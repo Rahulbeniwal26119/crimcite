@@ -55,14 +55,24 @@ it cannot, where the right response is to say so.
 - [evals/run.py](evals/run.py) measures search alone, at no cost.
 - [evals/run_eval.py](evals/run_eval.py) measures the full pipeline. One model writes
   each answer; a second model call grades it against the expected answer.
+- [evals/runner.py](evals/runner.py) runs several configs end to end and writes a
+  comparison table.
 
 Chunking, the embedding model and retrieval depth are set by a pipeline config in
 [evals/configs/](evals/configs/); [baseline.yaml](evals/configs/baseline.yaml) is the
-default and reproduces the baseline. To try a change, copy it, edit the copy, give it its
-own `collection`, and pass it with `--config` to `ingest.chunk`, `ingest.embed` and the
-evals. Every config still shares `data/chunks/chunks.jsonl` and the vectors file, so
-changing the chunks replaces the baseline's: re-chunk and re-embed with `baseline.yaml`
-to go back.
+default and reproduces the baseline. To try a change, copy it, edit the copy, and give it
+its own `collection` if it chunks or embeds differently. Then compare it with the baseline:
+
+```sh
+uv run --env-file .env python -m evals.runner \
+    evals/configs/baseline.yaml evals/configs/small_chunks.yaml --name my_experiment \
+    --answer-provider openai --answer-model gpt-6-luna \
+    --judge-provider openai --judge-model gpt-6-luna    # or --retrieval-only, at no cost
+```
+
+Each collection has its own chunks file, `data/chunks/COLLECTION.jsonl`. Vectors are kept
+per model in `data/embeddings/MODEL@REVISION.parquet`, keyed by the text's hash and never
+pruned, so a text any config has embedded is never embedded again.
 
 The baseline of 2026-12-13, with GPT-6 Luna writing and grading, is in
 [experiments.md](experiments.md):
